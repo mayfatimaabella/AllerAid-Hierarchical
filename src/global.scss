@@ -302,6 +302,71 @@ ion-header ion-toolbar:has(ion-buttons[slot="start"]) ion-title {
   color: #1f4a42 !important;
 }
 
+.pagination-jump-alert {
+  --width: 340px;
+  --max-width: calc(100vw - 40px);
+  --min-width: 0;
+  --background: #fafbfa;
+  --backdrop-opacity: 0.42;
+  --border-radius: 18px;
+  --box-shadow: 0 16px 42px rgba(13, 54, 48, 0.22);
+  --color: #214b44;
+}
+
+.pagination-jump-alert .alert-wrapper {
+  border: 1px solid #dcebe7;
+  border-radius: 18px;
+  --background: #fafbfa !important;
+  background: #fafbfa !important;
+}
+
+.pagination-jump-alert .alert-head {
+  padding: 20px 22px 6px;
+}
+
+.pagination-jump-alert .alert-title {
+  color: #174f46 !important;
+  font-size: 20px;
+  font-weight: 700 !important;
+  line-height: 1.25;
+}
+
+.pagination-jump-alert .alert-message {
+  padding: 2px 22px 8px;
+  color: #69817c !important;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.pagination-jump-alert .alert-input-group {
+  padding: 8px 22px 6px;
+}
+
+.pagination-jump-alert .alert-input {
+  min-height: 46px;
+  padding: 10px 14px !important;
+  border: 1px solid #cfe1dc !important;
+  border-radius: 11px;
+  background: #fff !important;
+  color: #214b44 !important;
+  font-size: 18px;
+  text-align: center;
+}
+
+.pagination-jump-alert .alert-button-group {
+  padding: 8px 14px 12px;
+  gap: 6px;
+}
+
+.pagination-jump-alert .alert-button {
+  min-height: 42px;
+  border-radius: 10px;
+  color: #087366 !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: none;
+}
+
 
 
 /* Reusable Card Style */
@@ -563,6 +628,16 @@ ion-modal.force-white-modal ion-button {
   color: #ffffff !important;
   font-weight: 600;
   border-radius: 14px;
+}
+
+ion-modal.force-white-modal ion-button.pristine-close-button {
+  --background: transparent !important;
+  --background-hover: rgba(15, 110, 86, 0.08) !important;
+  --background-activated: rgba(15, 110, 86, 0.12) !important;
+  --color: #355b54 !important;
+  background: transparent !important;
+  color: #355b54 !important;
+  box-shadow: none !important;
 }
 
 /* Enhanced styling for Edit Emergency Message fields */

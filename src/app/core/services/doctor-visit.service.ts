@@ -9,6 +9,7 @@ export interface DoctorVisit {
   doctorName: string;
   doctorEmail?: string;
   specialty?: string;
+  hospitalAddress?: string;
   visitDate: string;
   chiefComplaint: string;
   diagnosis?: string;
@@ -60,6 +61,9 @@ export class DoctorVisitService {
 
     specialty:
       visitData.specialty?.trim() || '',
+
+    hospitalAddress:
+      visitData.hospitalAddress?.trim() || '',
 
     visitDate:
       visitData.visitDate ||
@@ -210,6 +214,11 @@ async updateDoctorVisit(
   if (visitData.specialty !== undefined) {
     cleanedUpdate.specialty =
       visitData.specialty?.trim() || '';
+  }
+
+  if (visitData.hospitalAddress !== undefined) {
+    cleanedUpdate.hospitalAddress =
+      visitData.hospitalAddress?.trim() || '';
   }
 
   if (visitData.visitDate !== undefined) {

@@ -4,7 +4,14 @@
       <div class="sheet-handle" aria-hidden="true"></div>
       <header class="modal-heading">
         <div class="buddy-avatar" aria-hidden="true">
-          {{ buddy?.firstName?.charAt(0) || buddy?.buddyName?.charAt(0) || '?' }}{{ buddy?.lastName?.charAt(0) || '' }}
+          <img
+            *ngIf="buddy?.profilePictureUrl"
+            [src]="buddy.profilePictureUrl"
+            alt=""
+            (error)="buddy.profilePictureUrl = null" />
+          <span *ngIf="!buddy?.profilePictureUrl">
+            {{ buddy?.firstName?.charAt(0) || buddy?.buddyName?.charAt(0) || '?' }}{{ buddy?.lastName?.charAt(0) || '' }}
+          </span>
         </div>
         <div class="buddy-summary">
           <h2 id="buddy-actions-title">Buddy options</h2>

@@ -10,6 +10,7 @@ export interface DoctorVisit {
   doctorName: string;
   doctorEmail?: string;
   specialty?: string;
+  hospitalAddress?: string;
   visitDate: string;
   chiefComplaint: string;
   diagnosis?: string;

@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { IonicModule, NavController } from '@ionic/angular';
+import { AlertController, IonicModule, NavController } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgIf, NgFor, DatePipe, SlicePipe } from '@angular/common';
@@ -59,6 +59,52 @@ export class EHRSectionCardsComponent implements OnChanges {
     } else {
       this.medicalHistoryPage = this.clampPage(this.medicalHistoryPage + offset, this.medicalHistory);
     }
+  }
+
+  async promptForPage(section: 'doctorVisits' | 'medicalHistory'): Promise<void> {
+    const items = section === 'doctorVisits' ? this.doctorVisits : this.medicalHistory;
+    const pageCount = Math.ceil(items.length / this.pageSize);
+    if (pageCount < 2) return;
+
+    const currentPage = section === 'doctorVisits'
+      ? this.doctorVisitsPage + 1
+      : this.medicalHistoryPage + 1;
+    const sectionName = section === 'doctorVisits' ? 'appointment' : 'medical history';
+
+    const alert = await this.alertController.create({
+      header: 'Jump to page',
+      message: `${sectionName === 'appointment' ? 'Appointments' : 'Medical history'} · pages 1–${pageCount}`,
+      cssClass: 'pagination-jump-alert',
+      inputs: [{
+        name: 'pageNumber',
+        type: 'number',
+        min: 1,
+        max: pageCount,
+        value: currentPage,
+        attributes: { inputmode: 'numeric' }
+      }],
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Go',
+          handler: values => {
+            const requestedPage = Number(values.pageNumber);
+            if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > pageCount) {
+              return false;
+            }
+
+            if (section === 'doctorVisits') {
+              this.doctorVisitsPage = requestedPage - 1;
+            } else {
+              this.medicalHistoryPage = requestedPage - 1;
+            }
+            return true;
+          }
+        }
+      ]
+    });
+
+    await alert.present();
   }
 
   private lastPage(items: unknown[]): number {
@@ -186,7 +232,10 @@ export class EHRSectionCardsComponent implements OnChanges {
     this.openVisitDetails.emit({ doctorVisit });
   }
 
-  constructor(private navCtrl: NavController) {}
+  constructor(
+    private navCtrl: NavController,
+    private alertController: AlertController
+  ) {}
 
   openMedicalHistoryDetailsHandler(medicalHistory: MedicalHistory) {
     if (medicalHistory?.id) {

@@ -1,17 +1,6 @@
-<ion-header>
-  <ion-toolbar class="toolbar--teal">
-    <ion-title>{{ isEditMode ? 'Edit Medical History' : 'Add Medical History' }}</ion-title>
-    <ion-buttons slot="start">
-      <ion-button (click)="cancel()" fill="clear" aria-label="Back"><ion-icon name="arrow-back-outline"></ion-icon></ion-button>
-    </ion-buttons>
-    <ion-buttons slot="end">
-      <ion-button (click)="cancel()" fill="clear" aria-label="Close"><ion-icon name="close-outline"></ion-icon></ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="ion-padding white-content">
-  <form (ngSubmit)="saveHistory()">
+  <div class="medical-history-form-shell" [class.has-changes]="historyForm.dirty">
+  <form #historyForm="ngForm" (ngSubmit)="saveHistory()">
     <section class="form-intro" aria-label="Medical history information">
       <div class="intro-icon"><ion-icon name="heart-outline"></ion-icon></div>
       <div>
@@ -56,15 +45,24 @@
       </ion-item>
     </div>
 
-    <div class="action-buttons">
-      <ion-button expand="block" type="submit" class="teal-modal-btn"
-        [disabled]="isSaving || !historyData.condition.trim()">
-        <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
-        <ion-icon *ngIf="!isSaving" [name]="isEditMode ? 'checkmark-outline' : 'add-outline'" slot="start"></ion-icon>
-        {{ isSaving ? 'Saving...' : (isEditMode ? 'Update medical history' : 'Save medical history') }}
-      </ion-button>
-      <ion-button expand="block" fill="outline" class="cancel-btn" type="button"
-        (click)="cancel()" [disabled]="isSaving">Cancel</ion-button>
-    </div>
   </form>
+    <ion-button *ngIf="!historyForm.dirty" class="pristine-close-button" fill="clear" size="small"
+      type="button" (click)="cancel()" aria-label="Close medical history form">
+      <ion-icon name="close-outline"></ion-icon>
+    </ion-button>
+  </div>
 </ion-content>
+
+<ion-footer *ngIf="historyForm.dirty" class="medical-history-actions-footer">
+  <div class="action-buttons">
+    <ion-button expand="block" fill="outline" class="cancel-btn" type="button"
+      (click)="cancel()" [disabled]="isSaving">Cancel</ion-button>
+    <ion-button expand="block" class="save-btn" type="button"
+      (click)="saveHistory()" [disabled]="isSaving || !historyData.condition.trim()"
+      [attr.aria-label]="isEditMode ? 'Update medical history' : 'Save medical history'">
+      <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!isSaving" [name]="isEditMode ? 'checkmark-outline' : 'add-outline'" slot="start"></ion-icon>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update' : 'Save') }}
+    </ion-button>
+  </div>
+</ion-footer>

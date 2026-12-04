@@ -13,10 +13,23 @@ import { UserService } from '../../../../../core/services/user.service';
 export class AddDoctorVisitModal implements OnInit {
   @Input() visit?: DoctorVisit;
 
+  readonly appointmentReasons = [
+    'Allergy consultation',
+    'Allergy testing or results review',
+    'Follow-up appointment',
+    'Routine check-up',
+    'Medication review',
+    'New or worsening symptoms',
+    'Other'
+  ];
+  selectedAppointmentReason = '';
+  otherAppointmentReason = '';
+
   visitData: Omit<DoctorVisit, 'id' | 'patientId'> = {
     doctorName: '',
     doctorEmail: '',
     specialty: '',
+    hospitalAddress: '',
     visitDate: new Date().toISOString(),
     chiefComplaint: '',
     diagnosis: '',
@@ -46,7 +59,7 @@ export class AddDoctorVisitModal implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.loadAvailableDoctors();
+    // Doctor account lookup is paused; appointment records are entered by the patient.
 
     if (this.visit) {
       this.isEditMode = true;
@@ -55,13 +68,22 @@ export class AddDoctorVisitModal implements OnInit {
         doctorName: this.visit.doctorName,
         doctorEmail: this.visit.doctorEmail || '',
         specialty: this.visit.specialty || '',
+        hospitalAddress: this.visit.hospitalAddress || '',
         visitDate: this.visit.visitDate,
         chiefComplaint: this.visit.chiefComplaint,
         diagnosis: this.visit.diagnosis || '',
         notes: this.visit.notes || ''
       };
 
-      // Doctor identification is based on email.
+      const savedReason = this.visit.chiefComplaint?.trim() || '';
+      if (this.appointmentReasons.includes(savedReason)) {
+        this.selectedAppointmentReason = savedReason;
+      } else if (savedReason) {
+        this.selectedAppointmentReason = 'Other';
+        this.otherAppointmentReason = savedReason;
+      }
+
+      /* Legacy doctor selection is kept for now, but is not used by the appointment form.
       const existingDoctor = this.availableDoctors.find(
         doctor => doctor.email === this.visit?.doctorEmail
       );
@@ -83,6 +105,7 @@ export class AddDoctorVisitModal implements OnInit {
         this.selectedDoctorEmail = '';
         this.doctorSelectionMode = 'manual';
       }
+      */
     } else if (this.availableDoctors.length === 0) {
       this.doctorSelectionMode = 'manual';
     }
@@ -195,44 +218,31 @@ export class AddDoctorVisitModal implements OnInit {
     this.modalCtrl.dismiss();
   }
 
+  onAppointmentReasonChange(): void {
+    if (this.selectedAppointmentReason !== 'Other') {
+      this.visitData.chiefComplaint = this.selectedAppointmentReason;
+    }
+  }
+
 async saveVisit(): Promise<void> {
   if (this.isSaving) {
     return;
   }
 
-  let selectedDoctor;
+  // Doctor selection and account linking are paused for appointment based EHR records.
+  this.visitData.doctorEmail = '';
+  this.visitData.specialty = '';
 
-  if (this.selectedDoctorEmail) {
-    selectedDoctor = this.availableDoctors.find(
-      doctor => doctor.email === this.selectedDoctorEmail
-    );
-  }
-
-  if (this.doctorSelectionMode === 'connected' && !selectedDoctor) {
-    await this.presentToast('Please select a connected doctor or choose manual entry');
-    return;
-  }
-
-  if (this.doctorSelectionMode === 'manual') {
-    this.visitData.doctorEmail = '';
-    if (!this.visitData.doctorName.trim()) {
-      await this.presentToast('Please enter the doctor name');
-      return;
-    }
-  }
-
-  if (selectedDoctor) {
-    this.visitData.doctorName = selectedDoctor.name;
-    this.visitData.doctorEmail = selectedDoctor.email;
-    this.visitData.specialty = selectedDoctor.specialty;
-  }
+  this.visitData.chiefComplaint = this.selectedAppointmentReason === 'Other'
+    ? this.otherAppointmentReason.trim()
+    : this.selectedAppointmentReason;
 
   if (!this.visitData.visitDate) {
     await this.presentToast('Please select visit date');
     return;
   }
 
-  if (!this.visitData.chiefComplaint.trim()) {
+  if (!this.selectedAppointmentReason || !this.visitData.chiefComplaint.trim()) {
     await this.presentToast('Please enter reason for visit');
     return;
   }
@@ -241,8 +251,8 @@ async saveVisit(): Promise<void> {
 
   const loading = await this.showLoading(
     this.isEditMode
-      ? 'Updating doctor visit...'
-      : 'Saving doctor visit...'
+      ? 'Updating appointment...'
+      : 'Saving appointment...'
   );
 
   try {
@@ -258,7 +268,7 @@ async saveVisit(): Promise<void> {
       await loading.dismiss();
 
       await this.presentToast(
-        'Doctor visit updated successfully'
+        'Appointment updated successfully'
       );
 
       await this.modalCtrl.dismiss({
@@ -280,7 +290,7 @@ async saveVisit(): Promise<void> {
     if (possibleDuplicates.length === 0) {
 
       await this.presentToast(
-        'Doctor visit added successfully'
+        'Appointment added successfully'
       );
 
       await this.modalCtrl.dismiss({

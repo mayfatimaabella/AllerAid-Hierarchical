@@ -1,0 +1,157 @@
+﻿<div class="buddy-modal-backdrop" (click)="closeDetails.emit()">
+  <section class="buddy-modal-content" role="dialog" aria-modal="true" aria-labelledby="buddy-details-title" (click)="$event.stopPropagation()">
+
+  <h1 id="buddy-details-title" class="visually-hidden">Buddy details</h1>
+    <ion-button class="close-details-button" fill="clear" aria-label="Close buddy details" (click)="closeDetails.emit()">
+      <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+
+    <ion-content>
+      <div *ngIf="buddy" class="buddy-details-container">
+        <div class="profile-section">
+          <div class="avatar-container">
+            <div class="buddy-avatar" aria-hidden="true">
+              <img *ngIf="buddy.profilePictureUrl" [src]="buddy.profilePictureUrl" alt="" (error)="buddy.profilePictureUrl = null" />
+              <span *ngIf="!buddy.profilePictureUrl">{{ buddy.firstName?.charAt(0) || buddy.fullName?.charAt(0) || '?' }}{{ buddy.lastName?.charAt(0) || '' }}</span>
+            </div>
+          </div>
+
+          <h2 class="buddy-name">
+            {{ buddy.fullName || ((buddy.firstName || '') + ' ' + (buddy.lastName || '')).trim() || 'Unnamed Buddy' }}
+          </h2>
+
+          <div class="buddy-chips">
+            <ion-chip *ngIf="buddy.buddyType" color="success" outline size="small">
+              {{ buddy.buddyType | titlecase }}
+            </ion-chip>
+
+            <ion-chip *ngIf="buddy.status" [color]="buddy.status === 'accepted' ? 'success' : 'warning'" size="small">
+              {{ buddy.status | titlecase }}
+            </ion-chip>
+
+            <ion-chip *ngIf="buddy.relationship" outline size="small">
+              {{ buddy.relationship }}
+            </ion-chip>
+          </div>
+
+          <p *ngIf="buddy.addedAt" class="added-date">
+            Added {{ buddy.addedAt.toDate ? (buddy.addedAt.toDate() | date:'mediumDate') : (buddy.addedAt | date:'mediumDate') }}
+          </p>
+        </div>
+
+        <div *ngIf="isLoadingContact" class="loading-contact" aria-live="polite">
+          <ion-spinner name="crescent"></ion-spinner>
+          <span>Loading contact details...</span>
+        </div>
+
+        <ion-card class="details-card">
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="information-circle"></ion-icon>
+              Contact Information
+            </ion-card-title>
+          </ion-card-header>
+
+          <ion-card-content>
+            <ion-list lines="none">
+
+              <ion-item class="detail-item" *ngIf="buddy.email" lines="none">
+                <ion-icon name="mail" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Email</h3>
+                  <p>{{ buddy.email }}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" lines="none">
+                <ion-icon name="call" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Contact Number</h3>
+                  <p>
+                    {{ displayedContact || buddy.contactNumber || buddy.contact || (isLoadingContact ? 'Loading...' : 'Not provided') }}
+                    <ion-badge
+                      *ngIf="contactAutoPopulated"
+                      color="success"
+                      style="margin-left:6px;font-size:10px;">
+                      From profile
+                    </ion-badge>
+                  </p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="buddy.relationship" lines="none">
+                <ion-icon name="heart" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Relationship</h3>
+                  <p>{{ buddy.relationship }}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="buddy.buddyType" lines="none">
+                <ion-icon name="people" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Buddy type</h3>
+                  <p>{{ buddy.buddyType | titlecase }}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="buddy.addedAt" lines="none">
+                <ion-icon name="calendar" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Date added</h3>
+                  <p>
+                    {{ buddy.addedAt.toDate ? (buddy.addedAt.toDate() | date:'mediumDate') : (buddy.addedAt | date:'mediumDate') }}
+                  </p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="buddy.fallbackContact?.name || buddy.fallbackContact?.phone" lines="none">
+                <ion-icon name="person-add" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Emergency backup contact</h3>
+                  <p>{{ buddy.fallbackContact?.name || 'No name' }}</p>
+                  <p>{{ buddy.fallbackContact?.phone || 'No phone number' }}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="buddy.fallbackContact?.customHotline" lines="none">
+                <ion-icon name="call" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Custom hotline</h3>
+                  <p>{{ buddy.fallbackContact.customHotline }}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="buddy.enabledHotlines?.length" lines="none">
+                <ion-icon name="medkit" slot="start"></ion-icon>
+                <ion-label>
+                  <h3>Emergency hotlines</h3>
+                  <p *ngFor="let hotline of buddy.enabledHotlines">
+                    {{ hotline.name }} — {{ hotline.number }}
+                  </p>
+                </ion-label>
+              </ion-item>
+
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+
+        <div class="action-buttons" *ngIf="displayedContact || buddy.contactNumber || buddy.contact">
+          <ion-button expand="block" class="call-btn" aria-label="Call buddy" (click)="callBuddy()">
+            <ion-icon name="call" slot="start"></ion-icon>
+            Call {{ buddy.firstName || buddy.fullName || 'Buddy' }}
+          </ion-button>
+
+          <ion-button expand="block" fill="outline" class="message-btn" aria-label="Text buddy" (click)="messageBuddy()">
+            <ion-icon name="chatbubble" slot="start"></ion-icon>
+            Send Message
+          </ion-button>
+        </div>
+      </div>
+
+      <div *ngIf="!buddy" class="no-buddy">
+        <p>No buddy data available</p>
+      </div>
+    </ion-content>
+  </section>
+</div>        

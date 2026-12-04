@@ -99,6 +99,17 @@ ion-content {
       color: #555;
       margin: 0;
     }
+
+    &.provider-location-content p + p {
+      margin-top: 14px;
+    }
+
+    &.provider-location-content strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #365852;
+      font-size: 13px;
+    }
   }
 }
 

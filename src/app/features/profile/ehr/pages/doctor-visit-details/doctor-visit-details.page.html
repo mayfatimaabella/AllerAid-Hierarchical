@@ -1,7 +1,7 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="toolbar--teal">
 
-    <ion-title>Visit details</ion-title>
+    <ion-title>Appointment details</ion-title>
     <ion-buttons slot="end">
       <ion-button fill="clear" (click)="goBack()" aria-label="Close visit details">
         <ion-icon name="close-outline"></ion-icon>
@@ -17,19 +17,25 @@
     <div class="visit-header-card">
       <div class="visit-avatar"><ion-icon name="medical-outline"></ion-icon></div>
       <div class="visit-main-info">
-        <span class="visit-eyebrow">DOCTOR VISIT</span>
-        <h1>{{ visit.doctorName }}</h1>
-        <p class="specialty" *ngIf="visit.specialty">{{ visit.specialty }}</p>
+        <span class="visit-eyebrow">APPOINTMENT</span>
+        <h1>{{ visit.chiefComplaint || 'Appointment' }}</h1>
         <div class="visit-meta">
           <div class="visit-date">
             <ion-icon name="calendar-outline"></ion-icon>
             {{ getFormattedVisitDate() }}
           </div>
-          <ion-chip *ngIf="visit.status && visit.doctorEmail" class="visit-status-pill" [ngClass]="'visit-status-' + visit.status">
-            <ion-icon [name]="getVisitStatusIcon(visit.status)"></ion-icon>
-            <ion-label>{{ visit.status | titlecase }}</ion-label>
-          </ion-chip>
         </div>
+      </div>
+    </div>
+
+    <div class="detail-card" *ngIf="visit.doctorName || visit.hospitalAddress">
+      <div class="card-header">
+        <ion-icon name="location-outline"></ion-icon>
+        <h2>Provider and Location</h2>
+      </div>
+      <div class="card-content provider-location-content">
+        <p *ngIf="visit.doctorName"><strong>Doctor / Clinician</strong>{{ visit.doctorName }}</p>
+        <p *ngIf="visit.hospitalAddress"><strong>Hospital or Clinic Address</strong>{{ visit.hospitalAddress }}</p>
       </div>
     </div>
 
@@ -37,7 +43,7 @@
     <div class="detail-card" *ngIf="visit.chiefComplaint">
       <div class="card-header">
         <ion-icon name="medical-outline"></ion-icon>
-        <h2>Reason for visit</h2>
+        <h2>Appointment Reason</h2>
       </div>
       <div class="card-content">
         <p>{{ visit.chiefComplaint }}</p>

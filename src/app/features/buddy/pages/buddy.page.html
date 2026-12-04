@@ -28,21 +28,6 @@
     </ion-fab-button>
   </ion-fab>
 
-  <app-buddy-actions-modal
-    *ngIf="showActionsModal"
-    [buddy]="selectedBuddy"
-    (edit)="onEditBuddy($event)"
-    (delete)="onDeleteBuddy($event)"
-    (closeModal)="closeActionsModal()">
-  </app-buddy-actions-modal>
-
-  <app-buddy-edit-modal
-    *ngIf="showEditModal"
-    [buddy]="buddyToEdit"
-    (save)="onSaveEditBuddy($event)"
-    (closeEdit)="closeEditModal()">
-  </app-buddy-edit-modal>
-
   <app-buddy-delete-confirm-modal
     *ngIf="showDeleteModal"
     [buddy]="buddyToEdit"
@@ -201,9 +186,25 @@
     </ion-card-content>
   </ion-card>
 
-  <app-buddy-details-modal
-    *ngIf="showDetailsModal"
-    [buddy]="buddyToShowDetails"
-    (closeDetails)="closeDetailsModal()">
-  </app-buddy-details-modal>
 </ion-content>
+
+<app-buddy-details-modal
+  *ngIf="showDetailsModal"
+  [buddy]="buddyToShowDetails"
+  (closeDetails)="closeDetailsModal()">
+</app-buddy-details-modal>
+
+<app-buddy-actions-modal
+  *ngIf="showActionsModal"
+  [buddy]="selectedBuddy"
+  (edit)="onEditBuddy($event)"
+  (delete)="onDeleteBuddy($event)"
+  (closeModal)="closeActionsModal()">
+</app-buddy-actions-modal>
+
+<app-buddy-edit-modal
+  *ngIf="showEditModal"
+  [buddy]="buddyToEdit"
+  (save)="onSaveEditBuddy($event)"
+  (closeEdit)="closeEditModal()">
+</app-buddy-edit-modal>

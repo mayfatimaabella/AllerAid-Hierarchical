@@ -1,15 +1,16 @@
 <ng-container *ngIf="selectedTab === 'ehr'">
 
         <div class="ehr-section-card">
-          <div class="section-title">
+          <div class="section-title appointments-section-title">
             <div class="title-left">
               <ion-icon name="medical-outline" color="secondary"></ion-icon>
-              <span>Doctor Visits</span>
+              <span>Appointments</span>
               <span class="section-count" *ngIf="!isLoadingDoctorVisits">{{ doctorVisits.length }}</span>
             </div>
             <ion-button size="small" fill="clear" (click)="openAddDoctorVisitModal()" class="add-visit-btn">
               <ion-icon name="add-outline" slot="start"></ion-icon>
-              Add Visit
+              <span class="add-appointment-full-label">Add Appointment</span>
+              <span class="add-appointment-short-label">ADD</span>
             </ion-button>
           </div>
 
@@ -31,8 +32,7 @@
                 <div class="history-summary-header">
                   <div class="history-summary-info">
                     <div class="history-title-row">
-                      <h4 class="history-condition">{{ visit.doctorName }}</h4>
-                      <span *ngIf="visit.specialty" class="history-status-pill history-status-other">{{ visit.specialty }}</span>
+                      <h4 class="history-condition">{{ visit.chiefComplaint || 'Appointment' }}</h4>
                     </div>
                     <p class="history-date"><ion-icon name="calendar-clear-outline" class="history-date-icon"></ion-icon> {{ visit.visitDate | date:'MMM d, y' }}</p>
                   </div>
@@ -49,12 +49,16 @@
                   <span class="history-details-inline">View details</span>
                 </div>
               </div>
-              <div *ngIf="doctorVisitsPageCount > 1" class="pagination-controls" aria-label="Doctor visits pagination">
-                <ion-button fill="clear" size="small" [disabled]="doctorVisitsPage === 0" (click)="changePage('doctorVisits', -1)" aria-label="Previous doctor visits">
+              <div *ngIf="doctorVisitsPageCount > 1" class="pagination-controls" aria-label="Appointments pagination">
+                <ion-button fill="clear" size="small" [disabled]="doctorVisitsPage === 0" (click)="changePage('doctorVisits', -1)" aria-label="Previous appointments">
                   <ion-icon name="chevron-back-outline" slot="start"></ion-icon>Prev
                 </ion-button>
-                <span>Page {{ doctorVisitsPage + 1 }} of {{ doctorVisitsPageCount }}</span>
-                <ion-button fill="clear" size="small" [disabled]="doctorVisitsPage >= doctorVisitsPageCount - 1" (click)="changePage('doctorVisits', 1)" aria-label="Next doctor visits">
+                <ion-button fill="clear" size="small" class="pagination-page-jump"
+                  (click)="promptForPage('doctorVisits')"
+                  [attr.aria-label]="'Go to appointment page ' + (doctorVisitsPage + 1) + ' of ' + doctorVisitsPageCount">
+                  Page {{ doctorVisitsPage + 1 }} of {{ doctorVisitsPageCount }}
+                </ion-button>
+                <ion-button fill="clear" size="small" [disabled]="doctorVisitsPage >= doctorVisitsPageCount - 1" (click)="changePage('doctorVisits', 1)" aria-label="Next appointments">
                   Next<ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
                 </ion-button>
               </div>
@@ -63,10 +67,10 @@
             <!-- No data state -->
             <div *ngIf="!isLoadingDoctorVisits && doctorVisits.length === 0" class="empty-state">
               <div class="empty-icon"><ion-icon name="calendar-clear-outline"></ion-icon></div>
-              <p class="empty-title">No doctor visits yet</p>
-              <p class="empty-subtitle">Log your consultations and follow-ups</p>
+              <p class="empty-title">No appointments yet</p>
+              <p class="empty-subtitle">Keep appointment dates, reasons, and follow-up notes in one place</p>
               <ion-button fill="outline" size="small" (click)="openAddDoctorVisitModal()">
-                <ion-icon name="add-outline" slot="start"></ion-icon>Add visit
+                <ion-icon name="add-outline" slot="start"></ion-icon>Add appointment
               </ion-button>
             </div>
           </div>
@@ -82,7 +86,7 @@
             </div>
             <ion-button size="small" fill="clear" (click)="openAddMedicalHistoryModal()" class="add-visit-btn">
               <ion-icon name="add-outline" slot="start"></ion-icon>
-              Add History
+              ADD
             </ion-button>
           </div>
 
@@ -128,7 +132,11 @@
                 <ion-button fill="clear" size="small" [disabled]="medicalHistoryPage === 0" (click)="changePage('medicalHistory', -1)" aria-label="Previous medical history">
                   <ion-icon name="chevron-back-outline" slot="start"></ion-icon>Prev
                 </ion-button>
-                <span>Page {{ medicalHistoryPage + 1 }} of {{ medicalHistoryPageCount }}</span>
+                <ion-button fill="clear" size="small" class="pagination-page-jump"
+                  (click)="promptForPage('medicalHistory')"
+                  [attr.aria-label]="'Go to medical history page ' + (medicalHistoryPage + 1) + ' of ' + medicalHistoryPageCount">
+                  Page {{ medicalHistoryPage + 1 }} of {{ medicalHistoryPageCount }}
+                </ion-button>
                 <ion-button fill="clear" size="small" [disabled]="medicalHistoryPage >= medicalHistoryPageCount - 1" (click)="changePage('medicalHistory', 1)" aria-label="Next medical history">
                   Next<ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
                 </ion-button>

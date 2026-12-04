@@ -18,31 +18,34 @@
   --transition:     150ms ease;
 }
 
-.toolbar--teal {
-  --background: var(--teal-800);
-  --color: #fff;
-
-  ion-title {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.1px;
-  }
-
-  ion-button,
-  ion-icon {
-    --color: rgba(255,255,255,0.85);
-    color: rgba(255,255,255,0.85) !important;
-  }
-
-  ion-button:hover ion-icon,
-  ion-button:focus ion-icon {
-    color: #fff !important;
+.edit-profile-content {
+  --background: var(--bg-page);
+  --padding-bottom: 16px;
+  &.has-changes {
+    --padding-bottom: clamp(92px, 14vh, 128px);
   }
 }
 
-.edit-profile-content {
-  --background: var(--bg-page);
-  --padding-bottom: clamp(132px, 16vh, 168px);
+.emergency-profile-form-shell {
+  position: relative;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding-top: 46px;
+  transition: padding-top 150ms ease;
+  &.has-changes {
+    padding-top: 0;
+  }
+}
+
+.pristine-close-button {
+  position: absolute;
+  top: 0;
+  right: clamp(12px, 2.5vw, 20px);
+  z-index: 2;
+  margin: 0;
+  --color: #355b54;
+  --padding-start: 8px;
+  --padding-end: 8px;
 }
 
 form {
@@ -323,18 +326,25 @@ ion-button[fill='outline'] {
   left: 0;
   right: 0;
   bottom: 0;
-  --background: var(--bg-page);
-  background: linear-gradient(to bottom, transparent, var(--bg-page) 24%);
-  box-shadow: none;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-soft);
+  --background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -5px 18px rgba(15, 50, 44, 0.08);
+  backdrop-filter: blur(12px);
 }
 
 .save-area {
+  display: flex;
+  gap: 12px;
   width: min(100%, 760px);
   margin: 0 auto;
-  padding: 8px 26px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 0 26px;
 }
 
 .save-area ion-button {
+  flex: 1;
+  min-width: 0;
   --background: var(--teal-600);
   --background-hover: var(--teal-800);
   --background-activated: var(--teal-900);
@@ -367,6 +377,16 @@ ion-button[fill='outline'] {
   }
 }
 
+.save-area .cancel-action {
+  --background: #fff;
+  --background-hover: var(--teal-50);
+  --background-activated: var(--teal-100);
+  --border-color: var(--border-focus);
+  --border-width: 1px;
+  --color: var(--teal-600);
+  box-shadow: none;
+}
+
 .section-divider {
   height: 0.5px;
   background: var(--border-soft);
@@ -374,10 +394,6 @@ ion-button[fill='outline'] {
 }
 
 @media (max-width: 480px) {
-  .edit-profile-content {
-    --padding-bottom: 120px;
-  }
-
   form {
     padding: 10px 12px 0;
     gap: 7px;
@@ -477,7 +493,7 @@ ion-button[fill='outline'] {
   }
 
   .save-area {
-    padding: 8px 24px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 0 14px;
   }
 
   .save-area ion-button {
@@ -487,10 +503,6 @@ ion-button[fill='outline'] {
 }
 
 @media (min-width: 768px) {
-  .edit-profile-content {
-    --padding-bottom: 136px;
-  }
-
   form {
     padding-top: 18px;
     gap: 12px;

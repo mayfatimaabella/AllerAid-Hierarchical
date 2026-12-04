@@ -1,29 +1,20 @@
-<ion-header>
-  <ion-toolbar class="toolbar--teal">
-    <ion-title>{{ isEditMode ? 'Edit Doctor Visit' : 'Add Doctor Visit' }}</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="dismiss()" fill="clear" aria-label="Close">
-        <ion-icon name="close-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="ion-padding white-content">
-  <form (ngSubmit)="saveVisit()">
-    <section class="form-intro" aria-label="Visit information">
+  <div class="appointment-form-shell" [class.has-changes]="appointmentForm.dirty">
+  <form #appointmentForm="ngForm" (ngSubmit)="saveVisit()">
+    <section class="form-intro" aria-label="Appointment information">
       <div class="intro-icon"><ion-icon name="calendar-outline"></ion-icon></div>
       <div>
-        <h2>{{ isEditMode ? 'Update visit details' : 'Record a doctor visit' }}</h2>
-        <p>Keep your care team and visit notes together in your health record.</p>
+        <h2>{{ isEditMode ? 'Update appointment details' : 'Record an appointment' }}</h2>
+        <p>Keep appointment dates, reasons, and care notes together in your health record.</p>
       </div>
     </section>
 
     <div class="form-section-heading">
-      <span>Visit details</span><span class="required-note">* Required</span>
+      <span>Appointment details</span><span class="required-note">* Required</span>
     </div>
 
     <div class="form-fields">
+      <!-- Doctor account selection is paused while the EHR uses appointment based records.
       <ion-item class="medication-field" lines="none">
         <ion-label position="stacked">Doctor selection</ion-label>
         <ion-select [(ngModel)]="doctorSelectionMode" name="doctorSelectionMode"
@@ -59,10 +50,10 @@
           <ion-label position="stacked">Specialty</ion-label>
           <ion-input [(ngModel)]="visitData.specialty" name="specialty" placeholder="e.g. Allergist"></ion-input>
         </ion-item>
-      </ng-container>
+      </ng-container> -->
 
       <ion-item class="medication-field date-field" lines="none">
-        <ion-label position="stacked">Visit date <span class="required-mark">*</span></ion-label>
+        <ion-label position="stacked">Appointment date <span class="required-mark">*</span></ion-label>
         <ion-datetime-button datetime="visitDate"></ion-datetime-button>
         <ion-modal [keepContentsMounted]="true"><ng-template>
           <ion-datetime id="visitDate" [(ngModel)]="visitData.visitDate" name="visitDate"
@@ -71,9 +62,32 @@
       </ion-item>
 
       <ion-item class="medication-field" lines="none">
-        <ion-label position="stacked">Reason for visit <span class="required-mark">*</span></ion-label>
-        <ion-textarea [(ngModel)]="visitData.chiefComplaint" name="chiefComplaint"
-          placeholder="What brought you in?" rows="2" autoGrow="true" required></ion-textarea>
+        <ion-label position="stacked">Doctor / clinician name <span class="optional-label">(Optional)</span></ion-label>
+        <ion-input [(ngModel)]="visitData.doctorName" name="doctorName"
+          placeholder="e.g. Dr. Maria Santos"></ion-input>
+      </ion-item>
+
+      <ion-item class="medication-field" lines="none">
+        <ion-label position="stacked">Hospital or clinic address <span class="optional-label">(Optional)</span></ion-label>
+        <ion-textarea [(ngModel)]="visitData.hospitalAddress" name="hospitalAddress"
+          placeholder="Street, city, and other location details" rows="2" autoGrow="true"></ion-textarea>
+      </ion-item>
+
+      <ion-item class="medication-field" lines="none">
+        <ion-label position="stacked">Appointment reason <span class="required-mark">*</span></ion-label>
+        <ion-select [(ngModel)]="selectedAppointmentReason" name="appointmentReason"
+          placeholder="Choose a reason" interface="popover" required
+          (ionChange)="onAppointmentReasonChange()">
+          <ion-select-option *ngFor="let reason of appointmentReasons" [value]="reason">
+            {{ reason }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item class="medication-field" lines="none" *ngIf="selectedAppointmentReason === 'Other'">
+        <ion-label position="stacked">Please specify <span class="required-mark">*</span></ion-label>
+        <ion-textarea [(ngModel)]="otherAppointmentReason" name="otherAppointmentReason"
+          placeholder="Enter the appointment reason" rows="2" autoGrow="true" required></ion-textarea>
       </ion-item>
 
       <div class="form-section-heading optional-heading"><span>After the visit</span><span>Optional</span></div>
@@ -90,15 +104,23 @@
       </ion-item>
     </div>
 
-    <div class="action-buttons">
-      <ion-button expand="block" type="submit" class="teal-modal-btn"
-        [disabled]="isSaving || (doctorSelectionMode === 'connected' && !selectedDoctorEmail) || (doctorSelectionMode === 'manual' && !visitData.doctorName.trim()) || !visitData.chiefComplaint.trim()">
-        <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
-        <ion-icon *ngIf="!isSaving" [name]="isEditMode ? 'checkmark-outline' : 'add-outline'" slot="start"></ion-icon>
-        {{ isSaving ? 'Saving...' : (isEditMode ? 'Update visit' : 'Save visit') }}
-      </ion-button>
-      <ion-button expand="block" fill="outline" class="cancel-btn" type="button"
-        (click)="dismiss()" [disabled]="isSaving">Cancel</ion-button>
-    </div>
   </form>
+    <ion-button *ngIf="!appointmentForm.dirty" class="pristine-close-button" fill="clear" size="small"
+      type="button" (click)="dismiss()" aria-label="Close appointment form">
+      <ion-icon name="close-outline"></ion-icon>
+    </ion-button>
+  </div>
 </ion-content>
+
+<ion-footer *ngIf="appointmentForm.dirty" class="appointment-actions-footer">
+  <div class="action-buttons">
+    <ion-button expand="block" fill="outline" class="cancel-btn" type="button"
+      (click)="dismiss()" [disabled]="isSaving">Cancel</ion-button>
+    <ion-button expand="block" type="button" class="teal-modal-btn"
+      (click)="saveVisit()" [disabled]="isSaving || !selectedAppointmentReason || (selectedAppointmentReason === 'Other' && !otherAppointmentReason.trim())">
+      <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!isSaving" [name]="isEditMode ? 'checkmark-outline' : 'add-outline'" slot="start"></ion-icon>
+      {{ isSaving ? 'Saving...' : (isEditMode ? 'Update appointment' : 'Save appointment') }}
+    </ion-button>
+  </div>
+</ion-footer>

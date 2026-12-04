@@ -76,7 +76,7 @@ export class EditEmergencyProfileModalComponent implements OnInit {
         this.defaultAvatarUrl;
 
       this.initialFormValue = this.form.getRawValue();
-      this.hasChanges = this.mode === 'add';
+      this.hasChanges = false;
       this.form.valueChanges.subscribe(() => this.updateHasChanges());
     }
 
@@ -86,7 +86,7 @@ export class EditEmergencyProfileModalComponent implements OnInit {
   }
 
   private updateHasChanges(): void {
-    this.hasChanges = this.mode === 'add' || !this.areFormValuesEqual(
+    this.hasChanges = !this.areFormValuesEqual(
       this.initialFormValue,
       this.form.getRawValue()
     );

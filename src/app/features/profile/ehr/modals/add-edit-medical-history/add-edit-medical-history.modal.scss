@@ -2,23 +2,33 @@
   --background: #fff;
 }
 
-ion-header {
-  --background: #036a5d;
-  --color: #fff;
-}
-
-ion-title {
-  font-weight: 700;
-}
-
 ion-content {
   --background: #f7faf9;
 }
 
-form {
+.medical-history-form-shell {
+  position: relative;
   max-width: 680px;
   margin: 0 auto;
-  padding-bottom: 12px;
+  padding-top: 46px;
+  transition: padding-top .18s ease;
+  &.has-changes {
+    padding-top: 0;
+  }
+}
+
+form {
+  padding-bottom: 32px;
+}
+
+.pristine-close-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  --color: #355b54;
+  --padding-start: 8px;
+  --padding-end: 8px;
 }
 
 .form-intro {
@@ -90,7 +100,7 @@ form {
   --padding-end: 0; 
   --inner-padding-start: 0; 
   --inner-padding-end: 0;
-  --background: #fff; 
+  --background: transparent; 
   --min-height: 66px;
   margin: 0; 
   padding: 10px 14px; 
@@ -98,6 +108,9 @@ form {
   border-radius: 13px;
   box-shadow: 0 1px 3px rgba(15, 50, 44, .035); 
   transition: border-color .18s ease, box-shadow .18s ease;
+  &::part(native) {
+    background: transparent;
+  }
   &:hover {
     border-color: #b7d5ce;
   }
@@ -115,6 +128,7 @@ form {
   ion-input, 
   ion-select, 
   ion-textarea {
+    --background: transparent;
     --padding-start: 0;
     --padding-end: 0;
     --padding-top: 6px;
@@ -135,6 +149,10 @@ form {
   ion-select::part(text), 
   ion-select::part(placeholder) {
     color: #203f39;
+  }
+  ion-input::part(native),
+  ion-textarea::part(native) {
+    background: transparent !important;
   }
 }
 
@@ -190,21 +208,30 @@ form {
   --color: #536c66;
 }
 
+.medical-history-actions-footer {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid #e3ece9;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 -5px 18px rgba(15, 50, 44, .08);
+  backdrop-filter: blur(12px);
+}
+
 .action-buttons { 
   display: flex; 
-  flex-direction: column; 
-  gap: 9px; 
-  margin-top: 20px; 
-  padding-top: 15px; 
-  border-top: 1px solid #e3ece9;
+  flex-direction: row; 
+  gap: 12px; 
+  max-width: 680px;
+  margin: 0 auto;
   ion-button {
+    flex: 1;
+    min-width: 0;
     --border-radius: 12px;
     height: 48px;
     margin: 0;
     font-size: 14px;
     font-weight: 650;
     text-transform: none;
-  } ion-button[type="submit"] { 
+  } .save-btn { 
     --background: #036a5d; 
     --background-hover: #025449; 
     --background-activated: #014a3e; 
@@ -233,5 +260,9 @@ form {
   }
   .medication-field {
     padding: 9px 12px;
+  }
+  .medical-history-actions-footer {
+    padding-right: 14px;
+    padding-left: 14px;
   }
 }
