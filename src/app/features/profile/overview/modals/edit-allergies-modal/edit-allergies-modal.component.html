@@ -1,7 +1,8 @@
+
 <ion-header>
   <ion-toolbar class="toolbar--teal">
     <ion-title>{{ mode === 'add' ? 'Add Allergies' : 'Edit Allergies' }}</ion-title>
-    
+
     <ion-buttons slot="start">
       <ion-button (click)="onClose()" fill="clear">
         <ion-icon name="arrow-back-outline"></ion-icon>
@@ -22,6 +23,7 @@
 
 <ion-content class="ion-padding">
 
+  <!-- Pull to Refresh -->
   <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
     <ion-refresher-content
       pullingIcon="chevron-down-circle-outline"
@@ -31,38 +33,111 @@
     </ion-refresher-content>
   </ion-refresher>
 
-  <!-- One-time hint banner -->
+  <!-- One-time Hint Banner -->
   <ion-item *ngIf="showRefreshHint" lines="none" class="refresh-hint">
-    <ion-icon name="arrow-down-circle-outline" slot="start" color="primary"></ion-icon>
+    <ion-icon
+      name="arrow-down-circle-outline"
+      slot="start"
+      color="primary">
+    </ion-icon>
+
     <ion-label class="ion-text-wrap">
       <p>Pull down to reset your changes</p>
     </ion-label>
+
     <ion-button fill="clear" slot="end" (click)="dismissHint()">
       <ion-icon name="close-outline"></ion-icon>
     </ion-button>
   </ion-item>
 
+  <!-- Allergy Form -->
   <form id="allergyForm" (ngSubmit)="onSave()">
+
     <ion-list lines="none">
-      <ion-item *ngFor="let allergy of allergyOptions; let i = index">
-        <ion-checkbox
-          slot="start"
-          [(ngModel)]="allergy.checked"
-          [name]="'checked_' + i">
-        </ion-checkbox>
 
-        <ion-label>{{ allergy.label }}</ion-label>
+      <ng-container *ngFor="let allergy of allergyOptions; let i = index">
 
-        <ion-input
-          *ngIf="allergy.hasInput"
-          placeholder="Please specify"
-          [(ngModel)]="allergy.value"
-          [name]="'value_' + i"
-          [disabled]="!allergy.checked"
-          [attr.aria-label]="'Specify ' + allergy.label">
-        </ion-input>
-      </ion-item>
+        <!-- Original Allergy Item -->
+        <ion-item>
+
+          <ion-checkbox
+            slot="start"
+            [(ngModel)]="allergy.checked"
+            [name]="'checked_' + i"
+            (ionChange)="onAllergyToggle(allergy)">
+          </ion-checkbox>
+
+          <ion-label>{{ allergy.label }}</ion-label>
+
+          <ion-input
+            *ngIf="allergy.hasInput"
+            placeholder="Please specify"
+            [(ngModel)]="allergy.value"
+            [name]="'value_' + i"
+            [disabled]="!allergy.checked"
+            [attr.aria-label]="'Specify ' + allergy.label">
+          </ion-input>
+
+        </ion-item>
+
+        <!-- Severity Panel -->
+        <div class="severity-panel" *ngIf="allergy.checked">
+
+          <p class="severity-title">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            How severe is this allergy?
+          </p>
+
+          <div class="severity-options">
+
+            <!-- Mild -->
+            <button
+              type="button"
+              class="severity-btn severity-mild"
+              [class.selected]="allergy.severity === 'mild'"
+              [attr.aria-pressed]="allergy.severity === 'mild'"
+              (click)="selectSeverity(allergy, 'mild')">
+              Mild
+            </button>
+
+            <!-- Moderate -->
+            <button
+              type="button"
+              class="severity-btn severity-moderate"
+              [class.selected]="allergy.severity === 'moderate'"
+              [attr.aria-pressed]="allergy.severity === 'moderate'"
+              (click)="selectSeverity(allergy, 'moderate')">
+              Moderate
+            </button>
+
+            <!-- Severe -->
+            <button
+              type="button"
+              class="severity-btn severity-severe"
+              [class.selected]="allergy.severity === 'severe'"
+              [attr.aria-pressed]="allergy.severity === 'severe'"
+              (click)="selectSeverity(allergy, 'severe')">
+              Severe
+            </button>
+
+            <!-- Life-Threatening -->
+            <button
+              type="button"
+              class="severity-btn severity-life-threatening"
+              [class.selected]="allergy.severity === 'life-threatening'"
+              [attr.aria-pressed]="allergy.severity === 'life-threatening'"
+              (click)="selectSeverity(allergy, 'life-threatening')">
+              Life-Threatening
+            </button>
+
+          </div>
+
+        </div>
+
+      </ng-container>
+
     </ion-list>
+
   </form>
 
 </ion-content>

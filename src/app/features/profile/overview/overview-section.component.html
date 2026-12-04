@@ -1,3 +1,4 @@
+
 <div class="allergy-list-container">
   <div class="section-title">
     <ion-icon name="medkit-outline"></ion-icon>
@@ -10,7 +11,7 @@
         <div class="icon-badge">
           <ion-icon name="information-circle-outline"></ion-icon>
         </div>
- 
+
         <div class="header-text">
           <div class="emergency-title">Emergency Information</div>
           <div class="emergency-subtitle">Tap to view complete emergency details</div>
@@ -22,29 +23,54 @@
 
     <ion-card-content>
       <div class="info-grid">
+
+        <!-- PHONE NUMBER -->
         <div class="emergency-section">
           <div class="emergency-label">Phone Number</div>
+
           <div class="emergency-value">
-          <ng-container *ngIf="hasValidPhone; else noPhone">
-            {{ profileDetails.phone }}
-          </ng-container>
-            <ng-template #noPhone><i>No phone number added</i></ng-template>
+            <ng-container *ngIf="hasValidPhone; else noPhone">
+              {{ formattedPhone }}
+            </ng-container>
+
+            <ng-template #noPhone>
+              <i>No phone number added</i>
+            </ng-template>
           </div>
         </div>
 
-
+        <!-- ALLERGIES WITH SEVERITY -->
         <div class="emergency-section allergies-section">
           <div class="emergency-label">Allergies</div>
 
           <div class="allergy-chips">
-            <span *ngFor="let allergy of userAllergies" class="allergy-chip">
-              {{ allergy.label || allergy.name || 'Unknown Allergy' }}
+
+            <div
+              *ngFor="let allergy of userAllergies; trackBy: trackByAllergyName"
+              class="allergy-item">
+
+              <span class="allergy-chip">
+                {{ allergy.label || allergy.name || 'Unknown Allergy' }}
+              </span>
+
+              <span
+                class="severity-badge"
+                [ngClass]="getSeverityClass(allergy.severity)">
+
+                {{ getSeverityLabel(allergy.severity) }}
+
+              </span>
+
+            </div>
+
+            <span *ngIf="!userAllergies?.length" class="no-data">
+              None
             </span>
 
-            <span *ngIf="!userAllergies?.length" class="no-data">None</span>
           </div>
         </div>
 
+        <!-- EMERGENCY ACTION PLAN -->
         <div class="emergency-section full">
           <div class="emergency-label">Emergency Action Plan</div>
 
@@ -52,32 +78,55 @@
             <ng-container *ngIf="emergencyMessage?.instructions; else noInstructions">
               {{ emergencyMessage.instructions }}
             </ng-container>
-            <ng-template #noInstructions><i>No instructions set</i></ng-template>
+
+            <ng-template #noInstructions>
+              <i>No instructions set</i>
+            </ng-template>
           </div>
         </div>
 
+        <!-- SPECIFIC INSTRUCTIONS -->
         <div class="emergency-section full">
           <div class="emergency-label">Specific Instructions</div>
 
           <ng-container *ngIf="emergencyInstructions?.length; else noSpecificInstructions">
+
             <div class="specific-instructions-list">
-              <div *ngFor="let instr of emergencyInstructions" class="specific-instruction-item">
-                <strong>{{ instr.allergyName || instr.label || 'Allergy' }}</strong>
-                <span>{{ instr.instruction || instr.text }}</span>
+
+              <div
+                *ngFor="let instr of emergencyInstructions"
+                class="specific-instruction-item">
+
+                <strong>
+                  {{ instr.allergyName || instr.label || 'Allergy' }}
+                </strong>
+
+                <span>
+                  {{ instr.instruction || instr.text }}
+                </span>
+
               </div>
+
             </div>
+
           </ng-container>
 
           <ng-template #noSpecificInstructions>
-            <div class="emergency-value"><i>None</i></div>
+            <div class="emergency-value">
+              <i>None</i>
+            </div>
           </ng-template>
+
         </div>
+
       </div>
 
+      <!-- FULL DETAILS BUTTON -->
       <div class="tap-details">
         <ion-icon name="finger-print-outline"></ion-icon>
         Tap for full details
       </div>
+
     </ion-card-content>
   </ion-card>
 </div>

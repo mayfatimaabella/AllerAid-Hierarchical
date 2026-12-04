@@ -1,18 +1,8 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="toolbar--teal">
-    <ion-title>Emergency Details</ion-title>
 
-    <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="onClose()" aria-label="Close">
-        <ion-icon name="close-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<div class="modal-backdrop" (click)="onClose()">
+  <div class="emergency-modal" (click)="$event.stopPropagation()">
 
-<ion-content class="emergency-modal-content ion-padding" scrollY="true">
-  <div class="wrapper scrollable-content">
-
+    <!-- PROFILE HEADER -->
     <div class="hero-shell">
       <div class="hero">
         <div class="hero-avatar">
@@ -35,10 +25,20 @@
             </span>
           </div>
         </div>
+
+        <ion-button
+          fill="clear"
+          class="close-button"
+          (click)="onClose()"
+          aria-label="Close">
+          <ion-icon name="close-outline"></ion-icon>
+        </ion-button>
       </div>
 
+      <!-- TABS -->
       <div class="tab-bar">
         <button
+          type="button"
           class="tab"
           [class.active]="activeTab === 'overview'"
           (click)="setTab('overview')">
@@ -46,6 +46,7 @@
         </button>
 
         <button
+          type="button"
           class="tab"
           [class.active]="activeTab === 'instructions'"
           (click)="setTab('instructions')">
@@ -55,17 +56,18 @@
     </div>
 
     <!-- OVERVIEW TAB -->
-    <ng-container *ngIf="activeTab === 'overview'">
+    <div class="modal-content" *ngIf="activeTab === 'overview'">
 
       <div class="section-label">Emergency information</div>
 
+      <!-- PERSONAL DETAILS -->
       <div class="card">
         <div class="card-header">
           <span class="card-header-title">Personal details</span>
 
           <button
             class="card-edit"
-            aria-label="Edit"
+            aria-label="Edit personal details"
             *ngIf="openEditEmergencyMessageModal"
             (click)="openEditEmergencyMessageModal()">
             <ion-icon name="create-outline"></ion-icon>
@@ -78,6 +80,7 @@
               <ion-icon name="call-outline"></ion-icon>
               Contact
             </span>
+
             <span class="row-val">
               {{ emergencyContactPhone || 'Not provided' }}
             </span>
@@ -88,8 +91,9 @@
               <ion-icon name="calendar-outline"></ion-icon>
               Date of birth
             </span>
+
             <span class="row-val">
-              {{ formattedDateOfBirth || 'Not provided' }}
+              {{ formattedDateOfBirth || 'Not specified' }}
             </span>
           </div>
 
@@ -98,6 +102,7 @@
               <ion-icon name="person-outline"></ion-icon>
               Gender
             </span>
+
             <span class="row-val">
               {{ gender || 'Not specified' }}
             </span>
@@ -108,6 +113,7 @@
               <ion-icon name="heart-outline"></ion-icon>
               Blood type
             </span>
+
             <span class="row-val blood-type">
               {{ bloodType || 'Unknown' }}
             </span>
@@ -115,6 +121,7 @@
         </div>
       </div>
 
+      <!-- ALLERGIES -->
       <div class="section-row">
         <span class="section-label">Allergies</span>
 
@@ -127,10 +134,27 @@
       </div>
 
       <div class="card">
-        <div class="chips" *ngIf="userAllergies.length > 0; else noAllergiesOverview">
-          <span *ngFor="let allergy of userAllergies" class="chip">
-            {{ allergy.label || allergy.name }}
-          </span>
+        <div
+          class="allergy-list"
+          *ngIf="userAllergies && userAllergies.length > 0; else noAllergiesOverview">
+
+          <div
+            class="allergy-detail"
+            *ngFor="let allergy of userAllergies">
+
+            <span class="allergy-name">
+              {{ allergy.label || allergy.name || 'Unknown Allergy' }}
+            </span>
+
+            <span
+              class="severity-badge"
+              [ngClass]="getSeverityClass(allergy)">
+
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              {{ getAllergySeverity(allergy) }}
+            </span>
+
+          </div>
         </div>
 
         <ng-template #noAllergiesOverview>
@@ -140,18 +164,18 @@
           </div>
         </ng-template>
       </div>
-
-    </ng-container>
+    </div>
 
     <!-- INSTRUCTIONS TAB -->
-    <ng-container *ngIf="activeTab === 'instructions'">
+    <div class="modal-content" *ngIf="activeTab === 'instructions'">
 
+      <!-- GENERAL INSTRUCTIONS -->
       <div class="section-row">
         <span class="section-label">General instruction</span>
 
         <button
           class="section-row-btn"
-          aria-label="Edit instruction"
+          aria-label="Manage instructions"
           *ngIf="openManageInstructionsModal"
           (click)="handleOpenManageInstructionsModal()">
           <ion-icon name="create-outline"></ion-icon>
@@ -182,32 +206,40 @@
         </div>
       </ng-template>
 
-      <div class="section-row" style="margin-top: 6px">
+      <!-- SPECIFIC INSTRUCTIONS -->
+      <div class="section-row">
         <span class="section-label">Specific instructions</span>
 
         <button
           class="section-row-btn"
           aria-label="Add instruction"
-          (click)="addInstruction.emit()">
+          (click)="onAddInstruction()">
           <ion-icon name="add-outline"></ion-icon>
         </button>
       </div>
 
-    <ng-container *ngIf="hasSpecificInstructions; else noSpecificInstructions">
-      <ng-container *ngFor="let entry of instructionEntries">
-        <div *ngIf="entry.label !== 'General'" class="instr-card">
-          <div class="instr-tag-row">
-            <span class="instr-pill">
-              {{ entry.label || 'Specific allergy' }}
-            </span>
-          </div>
+      <ng-container *ngIf="hasSpecificInstructions; else noSpecificInstructions">
+        <ng-container *ngFor="let entry of specificInstructionEntries">
+          <div class="instr-card">
+            <div class="instr-tag-row">
+              <span class="instr-pill">
+                {{ entry.label || 'Specific allergy' }}
+              </span>
 
-          <div class="instr-body">
-            {{ entry.text || 'No specific instructions added' }}
+              <button
+                class="card-edit"
+                aria-label="Edit instruction"
+                (click)="onEditInstruction(entry.label, entry.text)">
+                <ion-icon name="create-outline"></ion-icon>
+              </button>
+            </div>
+
+            <div class="instr-body">
+              {{ entry.text || 'No specific instructions added' }}
+            </div>
           </div>
-        </div>
+        </ng-container>
       </ng-container>
-    </ng-container>
 
       <ng-template #noSpecificInstructions>
         <div class="instr-card">
@@ -218,8 +250,14 @@
         </div>
       </ng-template>
 
-    </ng-container>
+      <button
+        class="add-btn"
+        (click)="handleOpenManageInstructionsModal()">
+        <ion-icon name="settings-outline"></ion-icon>
+        Manage Instructions
+      </button>
+
+    </div>
 
   </div>
-
-</ion-content>
+</div>

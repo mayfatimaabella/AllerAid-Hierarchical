@@ -1,3 +1,4 @@
+
 <ion-header>
   <ion-toolbar class="dark-toolbar">
     <ion-buttons slot="start">
@@ -7,27 +8,20 @@
     <ion-title>AllerAid</ion-title>
 
     <ion-buttons slot="end">
-
       <ion-button fill="clear" size="small" (click)="openNotifications()">
         <img src="assets/icon/bell.png" alt="bell" class="notif-icon" />
       </ion-button>
-
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding" [scrollY]="!(showEmergencyCountdown || showEmergencySending || isEmergencyActive)">
 
-    <div
-    class="emergency-countdown-overlay"
-    *ngIf="showEmergencyCountdown">
-
+  <!-- Emergency Countdown Overlay -->
+  <div class="emergency-countdown-overlay" *ngIf="showEmergencyCountdown">
     <div class="countdown-card">
-
       <ion-icon name="warning" color="danger" class="countdown-icon"></ion-icon>
-
       <h1>Emergency Alert</h1>
-
       <p>Sending emergency alert in</p>
 
       <div class="countdown-number">
@@ -35,205 +29,163 @@
       </div>
 
       <p class="countdown-note">
-         Tap <strong>Cancel</strong> if this was accidental. Otherwise, your emergency contacts will receive your location and emergency information.
-        </p>
+        Tap <strong>Cancel</strong> if this was accidental. Otherwise, your emergency contacts will receive your location and emergency information.
+      </p>
 
-
-      <ion-button expand="block" color="medium" (click)="cancelEmergencyCountdown()"> 
+      <ion-button expand="block" color="medium" (click)="cancelEmergencyCountdown()">
         Cancel Alert
       </ion-button>
-
     </div>
-
-
   </div>
 
   <!-- Sending Emergency Overlay -->
-  <div
-    class="emergency-progress-overlay"
-    *ngIf="showEmergencySending">
-
+  <div class="emergency-progress-overlay" *ngIf="showEmergencySending">
     <div class="progress-card">
-
       <div class="progress-header">
         <ion-spinner color="danger"></ion-spinner>
-
         <h2>Sending Emergency Alert</h2>
-
         <p>
           We are notifying your emergency contacts. Please stay calm.
         </p>
       </div>
 
       <div class="progress-steps">
-
-        <div
-          class="progress-step"
-          [class.completed]="sendingStep !== 'preparing'">
-
+        <div class="progress-step" [class.completed]="sendingStep !== 'preparing'">
           <ion-icon
-            [name]="sendingStep === 'preparing'
-              ? 'ellipse'
-              : 'checkmark-circle'">
+            [name]="sendingStep === 'preparing' ? 'ellipse' : 'checkmark-circle'">
           </ion-icon>
-
           <span>Preparing your emergency alert</span>
-
         </div>
 
         <div
           class="progress-step"
           [class.active]="sendingStep === 'location'"
           [class.completed]="sendingStep === 'sending' || sendingStep === 'waiting'">
-
           <ion-icon
-            [name]="sendingStep === 'location'
-              ? 'location'
-              : 'checkmark-circle'">
+            [name]="sendingStep === 'location' ? 'location' : 'checkmark-circle'">
           </ion-icon>
-
           <span>Sharing your location</span>
-
         </div>
 
         <div
           class="progress-step"
           [class.active]="sendingStep === 'sending'"
           [class.completed]="sendingStep === 'waiting'">
-
           <ion-icon
-            [name]="sendingStep === 'sending'
-              ? 'paper-plane'
-              : 'checkmark-circle'">
+            [name]="sendingStep === 'sending' ? 'paper-plane' : 'checkmark-circle'">
           </ion-icon>
-
           <span>Notifying your emergency contacts</span>
-
         </div>
 
-        <div
-          class="progress-step"
-          [class.active]="sendingStep === 'waiting'">
-
-          <ion-spinner
-            *ngIf="sendingStep === 'waiting'"
-            name="dots">
-          </ion-spinner>
-
-          <ion-icon
-            *ngIf="sendingStep !== 'waiting'"
-            name="time">
-          </ion-icon>
-
+        <div class="progress-step" [class.active]="sendingStep === 'waiting'">
+          <ion-spinner *ngIf="sendingStep === 'waiting'" name="dots"></ion-spinner>
+          <ion-icon *ngIf="sendingStep !== 'waiting'" name="time"></ion-icon>
           <span>Waiting for a response</span>
-
         </div>
-
       </div>
-
     </div>
-
   </div>
 
-  <!-- FULLSCREEN EMERGENCY DASHBOARD -->
-
+  <!-- MAIN HOMEPAGE -->
   <div class="wrapper scrollable-content" [class.hidden-home]="isEmergencyActive">
+
     <div class="dashboard-intro">
       <p class="intro-eyebrow">YOUR SAFETY HUB</p>
       <h2 class="page-title">Welcome, {{ userName }}!</h2>
-      <p class="intro-copy">Your allergy information and emergency support, all in one place.</p>
+      <p class="intro-copy">
+        Your allergy information and emergency support, all in one place.
+      </p>
     </div>
 
-        <div *ngIf="showAllergyBanner" class="buddy-banner allergy-banner">
-          
-          <div class="buddy-banner-content">
-            <ion-icon name="warning-outline" class="buddy-banner-icon"></ion-icon>
-            <div class="buddy-banner-text">
-              <p class="buddy-banner-title">No allergens recorded</p>
-              <p class="buddy-banner-sub">
-               Add allergens so responders know what to avoid.
-              </p>
+    <!-- No Allergens Banner -->
+    <div *ngIf="showAllergyBanner" class="buddy-banner allergy-banner">
+      <div class="buddy-banner-content">
+        <ion-icon name="warning-outline" class="buddy-banner-icon"></ion-icon>
 
-              <ion-button
-                size="small"
-                fill="solid"
-                color="warning"
-                (click)="openAddAllergiesModal()">
-                <ion-icon name="add-outline" slot="start"></ion-icon>
-                Add allergens
-              </ion-button>
-
-            </div>
-          </div>
+        <div class="buddy-banner-text">
+          <p class="buddy-banner-title">No allergens recorded</p>
+          <p class="buddy-banner-sub">
+            Add allergens so responders know what to avoid.
+          </p>
 
           <ion-button
-            fill="clear"
             size="small"
-            class="buddy-banner-close"
-            (click)="showAllergyBanner = false">
-            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
-          </ion-button>
-
-        </div>   
-
-        <div *ngIf="showBuddyBanner" class="buddy-banner">
-          <div class="buddy-banner-content">
-            <ion-icon
-              [name]="buddyBannerState === 'pending' ? 'time-outline' : 'person-circle-outline'"
-              class="buddy-banner-icon">
-            </ion-icon>
-
-            <div class="buddy-banner-text">
-
-              <!-- Pending buddy request -->
-              <ng-container *ngIf="buddyBannerState === 'pending'; else noBuddyYet">
-                <p class="buddy-banner-title">Buddy request pending</p>
-                <p class="buddy-banner-sub">
-                  You invited
-                  {{ pendingBuddyInviteCount }}
-                  {{ pendingBuddyInviteCount === 1 ? 'buddy' : 'buddies' }}.
-                  Waiting for confirmation.
-                </p>
-
-                <ion-button
-                  size="small"
-                  fill="solid"
-                  color="warning"
-                  [routerLink]="['/tabs/buddy']">
-                  <ion-icon name="time-outline" slot="start"></ion-icon>
-                  View request
-                </ion-button>
-              </ng-container>
-
-              <!-- No buddy and no pending request -->
-              <ng-template #noBuddyYet>
-                <p class="buddy-banner-title">You don't have a buddy yet</p>
-                <p class="buddy-banner-sub">
-                  A buddy can respond quickly when you trigger an emergency alert.
-                </p>
-
-                <ion-button
-                  size="small"
-                  fill="solid"
-                  color="warning"
-                  [routerLink]="['/tabs/buddy']">
-                  <ion-icon name="person-add-outline" slot="start"></ion-icon>
-                  Add a buddy
-                </ion-button>
-              </ng-template>
-
-            </div>
-          </div>
-
-          <ion-button
-            fill="clear"
-            size="small"
-            class="buddy-banner-close"
-            (click)="showBuddyBanner = false">
-            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+            fill="solid"
+            color="warning"
+            (click)="openAddAllergiesModal()">
+            <ion-icon name="add-outline" slot="start"></ion-icon>
+            Add allergens
           </ion-button>
         </div>
+      </div>
 
+      <ion-button
+        fill="clear"
+        size="small"
+        class="buddy-banner-close"
+        (click)="showAllergyBanner = false">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Buddy Banner -->
+    <div *ngIf="showBuddyBanner" class="buddy-banner">
+      <div class="buddy-banner-content">
+        <ion-icon
+          [name]="buddyBannerState === 'pending' ? 'time-outline' : 'person-circle-outline'"
+          class="buddy-banner-icon">
+        </ion-icon>
+
+        <div class="buddy-banner-text">
+
+          <ng-container *ngIf="buddyBannerState === 'pending'; else noBuddyYet">
+            <p class="buddy-banner-title">Buddy request pending</p>
+            <p class="buddy-banner-sub">
+              You invited
+              {{ pendingBuddyInviteCount }}
+              {{ pendingBuddyInviteCount === 1 ? 'buddy' : 'buddies' }}.
+              Waiting for confirmation.
+            </p>
+
+            <ion-button
+              size="small"
+              fill="solid"
+              color="warning"
+              [routerLink]="['/tabs/buddy']">
+              <ion-icon name="time-outline" slot="start"></ion-icon>
+              View request
+            </ion-button>
+          </ng-container>
+
+          <ng-template #noBuddyYet>
+            <p class="buddy-banner-title">You don't have a buddy yet</p>
+            <p class="buddy-banner-sub">
+              A buddy can respond quickly when you trigger an emergency alert.
+            </p>
+
+            <ion-button
+              size="small"
+              fill="solid"
+              color="warning"
+              [routerLink]="['/tabs/buddy']">
+              <ion-icon name="person-add-outline" slot="start"></ion-icon>
+              Add a buddy
+            </ion-button>
+          </ng-template>
+
+        </div>
+      </div>
+
+      <ion-button
+        fill="clear"
+        size="small"
+        class="buddy-banner-close"
+        (click)="showBuddyBanner = false">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- SOS BUTTON -->
     <div class="emergency-wrapper">
       <p class="emergency-label">Need help right now?</p>
 
@@ -250,13 +202,11 @@
         aria-label="Press and hold for 2 seconds to send an emergency alert">
 
         <ion-icon name="notifications"></ion-icon>
-
         <span class="emergency-title">SOS</span>
 
         <span class="instruction-text">
           {{ isHoldingEmergency ? 'Keep holding...' : 'Press and hold to alert' }}
         </span>
-
       </button>
 
       <p class="emergency-helper">
@@ -264,21 +214,20 @@
       </p>
     </div>
 
-    <!-- Show the emergency response notification when a buddy responds -->
+    <!-- Emergency Response Notification -->
     <app-emergency-response-notification
       *ngIf="respondingBuddy"
       [responderName]="respondingBuddy.responderName"
       [estimatedTime]="respondingBuddy.estimatedTime"
       [distance]="respondingBuddy.distance"
       [estimatedMinutes]="respondingBuddy.estimatedArrival"
-      (dismiss)="respondingBuddy = null"
-    >
+      (dismiss)="respondingBuddy = null">
     </app-emergency-response-notification>
 
     <!-- Emergency Alerts Button -->
     <div class="alerts-button-wrapper">
-      <ion-button 
-        expand="block" 
+      <ion-button
+        expand="block"
         fill="outline"
         [routerLink]="['/tabs/alerts']">
         <ion-icon name="alert-circle-outline" slot="start"></ion-icon>
@@ -286,85 +235,133 @@
       </ion-button>
     </div>
 
-<div class="health-overview-container">
+    <!-- TOP 3 ALLERGENS -->
+    <ion-card class="top-allergens-card" *ngIf="topAllergies.length > 0">
 
-  <ion-card
-    class="health-card clickable-card"
-    button="true"
-    [routerLink]="['/tabs/profile']">
+      <ion-card-header>
+        <div class="top-allergens-header">
+          <div>
+            <ion-card-title>MY TOP ALLERGENS</ion-card-title>
+            <p>Your highest-severity allergies</p>
+          </div>
 
-    <ion-card-header>
-      <div class="card-header-row">
-        <ion-card-title class="allergen-title">
-          ALLERGENS
-        </ion-card-title>
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-      </div>
-    </ion-card-header>
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+      </ion-card-header>
 
-    <ion-card-content>
-      <div class="count-display">
-        <span class="count-number">{{ getAllergensCount() }}</span>
-      </div>
-      <p class="count-label">recorded</p>
-      <p class="card-hint">View medical profile</p>
-    </ion-card-content>
-  </ion-card>
+      <ion-card-content>
 
-  <ion-card
-    class="health-card clickable-card"
-    button="true"
-    [routerLink]="['/tabs/buddy']">
+        <div
+          class="top-allergen-item"
+          *ngFor="let allergy of topAllergies; let i = index">
 
-    <ion-card-header>
-      <div class="card-header-row">
-        <ion-card-title class="emergency-contact-title">
-          EMERGENCY CONTACTS
-        </ion-card-title>
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-      </div>
-    </ion-card-header>
+          <div class="top-allergen-info">
+            <span class="allergen-rank">{{ i + 1 }}</span>
 
-    <ion-card-content>
-      <div class="count-display">
-        <span class="count-number">{{ getBuddiesCount() }}</span>
-      </div>
-      <p class="count-label">buddies</p>
-      <p class="card-hint">Manage responders</p>
-    </ion-card-content>
-  </ion-card>
+            <strong>
+              {{ getAllergyDisplayName(allergy) }}
+            </strong>
+          </div>
 
-</div>
+          <ion-badge [color]="getSeverityColor(allergy.severity || '')">
+            {{ allergy.severity || 'Not specified' }}
+          </ion-badge>
+
+        </div>
+
+        <div class="top-allergens-footer">
+          <span>{{ getAllergensCount() }} allergies registered</span>
+
+          <ion-button
+            fill="clear"
+            size="small"
+            [routerLink]="['/tabs/profile']">
+            View all
+            <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- HEALTH OVERVIEW -->
+    <div class="health-overview-container">
+
+      <ion-card
+        class="health-card clickable-card"
+        button="true"
+        [routerLink]="['/tabs/profile']">
+
+        <ion-card-header>
+          <div class="card-header-row">
+            <ion-card-title class="allergen-title">
+              ALLERGENS
+            </ion-card-title>
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="count-display">
+            <span class="count-number">{{ getAllergensCount() }}</span>
+          </div>
+          <p class="count-label">recorded</p>
+          <p class="card-hint">View medical profile</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card
+        class="health-card clickable-card"
+        button="true"
+        [routerLink]="['/tabs/buddy']">
+
+        <ion-card-header>
+          <div class="card-header-row">
+            <ion-card-title class="emergency-contact-title">
+              EMERGENCY CONTACTS
+            </ion-card-title>
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="count-display">
+            <span class="count-number">{{ getBuddiesCount() }}</span>
+          </div>
+          <p class="count-label">buddies</p>
+          <p class="card-hint">Manage responders</p>
+        </ion-card-content>
+      </ion-card>
+
+    </div>
   </div>
 
-<!-- FULLSCREEN EMERGENCY DASHBOARD -->
+  <!-- FULLSCREEN EMERGENCY DASHBOARD -->
+  <div
+    class="emergency-dashboard-overlay"
+    *ngIf="isEmergencyActive">
 
-  <div 
-  class="emergency-dashboard-overlay" 
-  *ngIf="isEmergencyActive">
     <div class="dashboard-header">
       <div class="pulse-ring"></div>
 
       <ion-icon name="alert-circle" color="danger"></ion-icon>
       <h1>Emergency Active</h1>
 
-      <div class="emergency-time"> 
+      <div class="emergency-time">
         <ion-icon name="time-outline"></ion-icon>
-          <div class="time-text">
-            <strong>Emergency Active</strong>
-            <small>{{ getEmergencyDuration() }}</small>
-          </div>
+        <div class="time-text">
+          <strong>Emergency Active</strong>
+          <small>{{ getEmergencyDuration() }}</small>
+        </div>
       </div>
 
       <p>
         Your emergency alert has been sent.
         Stay calm. We have notified your emergency contacts.
       </p>
-
     </div>
 
     <!-- Location -->
-
     <div class="dashboard-card">
       <h3>
         <ion-icon name="location"></ion-icon>
@@ -375,88 +372,79 @@
         Resolving address...
       </p>
 
-      <div class="location-address"
+      <div
+        class="location-address"
         *ngIf="!isEmergencyAddressLoading && emergencyAddress">
 
         <ion-icon name="navigate"></ion-icon>
         <span>{{ emergencyAddress }}</span>
-
       </div>
 
-        <div
-          class="location-address"
-          *ngIf="!isEmergencyAddressLoading && !emergencyAddress && emergencyLocation">
+      <div
+        class="location-address"
+        *ngIf="!isEmergencyAddressLoading && !emergencyAddress && emergencyLocation">
 
-          <ion-icon name="locate"></ion-icon>
+        <ion-icon name="locate"></ion-icon>
 
-          <span>
-            {{ emergencyLocation.latitude.toFixed(5) }},
-            {{ emergencyLocation.longitude.toFixed(5) }}
-          </span>
-
-        </div>
-
-        </div>
+        <span>
+          {{ emergencyLocation.latitude.toFixed(5) }},
+          {{ emergencyLocation.longitude.toFixed(5) }}
+        </span>
+      </div>
+    </div>
 
     <!-- Emergency Contacts -->
+    <div class="dashboard-card">
 
-<div class="dashboard-card">
+      <h3>
+        <ion-icon name="people"></ion-icon>
+        Emergency Contacts
+      </h3>
 
-  <h3>
-    <ion-icon name="people"></ion-icon>
-    Emergency Contacts
-  </h3>
+      <ng-container *ngIf="hasBuddyResponses(); else waitingBuddies">
 
-<ng-container *ngIf="hasBuddyResponses(); else waitingBuddies">
+        <div
+          *ngFor="let buddyId of getObjectKeys(buddyResponses)"
+          class="buddy-card">
 
-  <div
-    *ngFor="let buddyId of getObjectKeys(buddyResponses)"
-    class="buddy-card">
+          <div class="buddy-info">
+            <ion-avatar class="buddy-avatar">
+              <ion-icon name="person"></ion-icon>
+            </ion-avatar>
 
-    <div class="buddy-info">
+            <div class="buddy-details">
+              <strong>{{ buddyResponses[buddyId].name }}</strong>
 
-      <ion-avatar class="buddy-avatar">
-        <ion-icon name="person"></ion-icon>
-      </ion-avatar>
+              <small>
+                {{ buddyResponses[buddyId].timestamp | date:'shortTime' }}
+              </small>
+            </div>
+          </div>
 
-      <div class="buddy-details">
-        <strong>{{ buddyResponses[buddyId].name }}</strong>
+          <div class="buddy-status">
+            <ion-badge [color]="getBuddyResponseColor(buddyId)">
+              {{ getBuddyResponseStatus(buddyId) }}
+            </ion-badge>
+          </div>
 
-        <small>
-          {{ buddyResponses[buddyId].timestamp | date:'shortTime' }}
-        </small>
-      </div>
+        </div>
+
+      </ng-container>
+
+      <ng-template #waitingBuddies>
+        <div class="waiting-card">
+          <ion-spinner></ion-spinner>
+          <p>Waiting for your emergency contacts to respond...</p>
+        </div>
+      </ng-template>
 
     </div>
-
-    <div class="buddy-status">
-
-      <ion-badge [color]="getBuddyResponseColor(buddyId)">
-        {{ getBuddyResponseStatus(buddyId) }}
-      </ion-badge>
-
-
-
-    </div>
-
-  </div>
-
-</ng-container>
-
-  <ng-template #waitingBuddies>
-    <div class="waiting-card">
-      <ion-spinner></ion-spinner>
-      <p>Waiting for your emergency contacts to respond...</p>
-    </div>
-  </ng-template>
-
-</div>
 
     <!-- Hotline -->
-
     <div class="dashboard-card" *ngIf="shouldShowHotlineFallback()">
 
-      <h3><ion-icon name="call"></ion-icon>
+      <h3>
+        <ion-icon name="call"></ion-icon>
         Emergency Hotline
       </h3>
 
@@ -475,9 +463,12 @@
     </div>
 
     <!-- Bottom Button -->
-
     <div class="dashboard-footer">
-      <ion-button expand="block" color="success" size="large" (click)="resolveEmergency()">
+      <ion-button
+        expand="block"
+        color="success"
+        size="large"
+        (click)="resolveEmergency()">
         <ion-icon slot="start" name="checkmark-circle"></ion-icon>
         Resolve Emergency
       </ion-button>

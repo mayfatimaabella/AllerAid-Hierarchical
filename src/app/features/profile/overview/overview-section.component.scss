@@ -1,3 +1,4 @@
+
 :host {
   display: block;
 
@@ -148,34 +149,103 @@
   }
 }
 
+/* ==========================
+   ALLERGY ITEMS
+========================== */
+
 .allergy-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  max-height: 110px;
+  gap: 8px;
+  max-height: 150px;
   overflow-y: auto;
   padding-right: 3px;
 }
 
-.allergy-chip {
-  display: inline-flex;
-  align-items: center;
+.allergy-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   max-width: 100%;
-  padding: 6px 11px;
-  border-radius: 999px;
+  padding: 9px 11px;
+  border-radius: 12px;
   background: #ffffff;
+  border: 1px solid rgba(3, 106, 93, 0.15);
+  box-shadow: 0 3px 8px rgba(3, 106, 93, 0.05);
+}
+
+.allergy-chip {
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   color: var(--teal);
-  border: 1px solid rgba(3, 106, 93, 0.18);
   font-size: 12.5px;
   font-weight: 750;
-  box-shadow: 0 3px 8px rgba(3, 106, 93, 0.08);
+  overflow-wrap: anywhere;
 }
+
+/* ==========================
+   ALLERGY SEVERITY
+========================== */
+
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+/* Mild */
+.severity-mild {
+  background: #e5f5e9;
+  color: #267642;
+}
+
+/* Moderate */
+.severity-moderate {
+  background: #fff4d6;
+  color: #946200;
+}
+
+/* Severe */
+.severity-severe {
+  background: #ffeadb;
+  color: #bd551d;
+}
+
+/* Life-threatening */
+.severity-life-threatening {
+  background: #fde5e5;
+  color: #b42323;
+}
+
+/* Not specified */
+.severity-unknown {
+  background: #edf1f0;
+  color: #687b77;
+}
+
+/* ==========================
+   EMPTY DATA
+========================== */
 
 .no-data {
   color: var(--text-muted);
   font-size: 13px;
   font-style: italic;
 }
+
+/* ==========================
+   SPECIFIC INSTRUCTIONS
+========================== */
 
 .specific-instructions-list {
   display: flex;
@@ -204,6 +274,10 @@
   }
 }
 
+/* ==========================
+   TAP FOR DETAILS
+========================== */
+
 .tap-details {
   margin-top: 14px;
   padding: 10px;
@@ -224,7 +298,12 @@
   }
 }
 
+/* ==========================
+   RESPONSIVE
+========================== */
+
 @media (max-width: 480px) {
+
   .section-title {
     font-size: 15px;
   }
@@ -252,5 +331,9 @@
 
   .emergency-info-card ion-card-content {
     padding: 14px;
+  }
+
+  .allergy-item {
+    padding: 8px 10px;
   }
 }

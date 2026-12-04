@@ -1,3 +1,4 @@
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UserProfile } from '../../../core/models/user-profile.model';
 import { CommonModule } from '@angular/common';
@@ -26,11 +27,54 @@ export class OverviewSectionComponent {
   @Output() openEmergencyInfo = new EventEmitter<void>();
   @Output() shareInstruction = new EventEmitter<any>();
 
-  // Instructions
+  // Emergency instructions
   @Input() emergencyInstructions: any[] = [];
 
+  // Track allergies
   trackByAllergyName(index: number, allergy: any): string {
-    return allergy.name;
+    return allergy.id || allergy.name || allergy.label || index.toString();
+  }
+
+  // Get readable severity label
+  getSeverityLabel(severity: string | null | undefined): string {
+
+    if (!severity) {
+      return 'Not specified';
+    }
+
+    return severity
+      .replace(/[-_]/g, ' ')
+      .replace(/\b\w/g, char => char.toUpperCase());
+  }
+
+  // Get severity CSS class
+  getSeverityClass(severity: string | null | undefined): string {
+
+    if (!severity) {
+      return 'severity-unknown';
+    }
+
+    const normalized = severity
+      .toLowerCase()
+      .replace(/[\s_-]/g, '');
+
+    switch (normalized) {
+
+      case 'mild':
+        return 'severity-mild';
+
+      case 'moderate':
+        return 'severity-moderate';
+
+      case 'severe':
+        return 'severity-severe';
+
+      case 'lifethreatening':
+        return 'severity-life-threatening';
+
+      default:
+        return 'severity-unknown';
+    }
   }
 
   /**
@@ -60,4 +104,5 @@ export class OverviewSectionComponent {
   get hasValidPhone(): boolean {
     return !!this.formattedPhone;
   }
+
 }

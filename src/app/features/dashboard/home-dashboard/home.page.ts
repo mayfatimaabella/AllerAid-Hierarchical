@@ -1,3 +1,4 @@
+
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -19,12 +20,26 @@ import { BuddyStatus } from 'src/app/core/models/buddy-status.model';
 import { EmergencyAlert } from 'src/app/core/models/emergency-alert.model';
 import { MedicalInfo } from 'src/app/core/models/medical-info.model';
 import { UserProfile } from 'src/app/core/models/user-profile.model';
-import { BuddyResponse,BuddyResponsePayload, BuddyResponseStatus} from 'src/app/core/models/buddy-response.model';
-import { NotificationStatusValues, NotificationStatus} from 'src/app/core/models/notification-status.model';
+import {
+  BuddyResponse,
+  BuddyResponsePayload,
+  BuddyResponseStatus
+} from 'src/app/core/models/buddy-response.model';
+import {
+  NotificationStatusValues,
+  NotificationStatus
+} from 'src/app/core/models/notification-status.model';
 import { ResponderInfo, ResponderSource } from 'src/app/core/models/responder-info.model';
 import { EmergencyStatusValues } from 'src/app/core/models/emergency-status.model';
 
 const HOTLINE_FALLBACK_DELAY_MS = 60_000;
+
+type AllergyWithSeverity = Allergy & {
+  severity?: string;
+  value?: string;
+  label?: string;
+  name?: string;
+};
 
 @Component({
   selector: 'app-home',
@@ -34,27 +49,27 @@ const HOTLINE_FALLBACK_DELAY_MS = 60_000;
 })
 export class HomePage implements OnDestroy {
 
-  //User Data
+  // User Data
   userName = '';
-  userAllergies: Allergy[] = [];
+  userAllergies: AllergyWithSeverity[] = [];
   userBuddies: Buddy[] = [];
   emergencyInstruction = '';
- 
-  //Emergency State
+
+  // Emergency State
   isEmergencyActive = false;
   emergencyStartTime: Date | null = null;
   currentEmergencyId: string | null = null;
 
   emergencyLocation: {
-  latitude: number;
-  longitude: number;
-  accuracy?: number;
-} | null = null;
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+  } | null = null;
 
   emergencyAddress = '';
   isEmergencyAddressLoading = false;
 
-  //Buddy and Notification State
+  // Buddy and Notification State
   buddyResponses: Record<string, BuddyResponse> = {};
   notificationStatus: Record<string, NotificationStatus> = {};
 
@@ -64,7 +79,7 @@ export class HomePage implements OnDestroy {
   buddyBannerState: 'none' | 'pending' | 'accepted' = 'none';
   pendingBuddyInviteCount = 0;
 
-  //UI State
+  // UI State
   showBuddyBanner = false;
   showAllergyBanner = false;
 
@@ -80,14 +95,17 @@ export class HomePage implements OnDestroy {
 
   showEmergencySending = false;
 
-  sendingStep: | 'preparing' | 'location' | 'sending' | 'waiting' | 'done' = 'preparing';
+  sendingStep:
+    | 'preparing'
+    | 'location'
+    | 'sending'
+    | 'waiting'
+    | 'done' = 'preparing';
 
-  //Internal
-
+  // Internal
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
   private subscriptions: Subscription[] = [];
   private buddyStatusKeyMap = new Map<string, string>();
- 
 
   constructor(
     private router: Router,
@@ -111,7 +129,6 @@ export class HomePage implements OnDestroy {
     try {
       await this.loadUserData();
       await this.restoreActiveEmergency();
-
     } finally {
       this.listenForNotificationStatus();
     }
@@ -140,7 +157,7 @@ export class HomePage implements OnDestroy {
 
       this.userName = userProfile?.fullName ?? 'User';
 
-       this.loadUserProfile(userProfile);
+      this.loadUserProfile(userProfile);
       this.loadMedicalData(medicalInfo);
       await this.loadBuddyData(currentUser.uid);
 
@@ -156,16 +173,18 @@ export class HomePage implements OnDestroy {
       return;
     }
 
-    this.emergencyInstruction = this.emergencyService.getEmergencyInstruction(medicalInfo);
+    this.emergencyInstruction =
+      this.emergencyService.getEmergencyInstruction(medicalInfo);
 
-    this.userAllergies = (medicalInfo.allergies ?? []).filter(allergy => allergy.checked);
+    this.userAllergies = (medicalInfo.allergies ?? [])
+      .filter(allergy => allergy.checked) as AllergyWithSeverity[];
 
     this.showAllergyBanner = this.userAllergies.length === 0;
   }
 
   private async loadBuddyData(userId: string): Promise<void> {
     this.userBuddies = await this.buddyService.getUserBuddies(userId);
-    
+
     this.rebuildBuddyStatusKeyMap();
 
     const pendingInvites = await this.buddyService.getSentInvitations(userId);
@@ -175,86 +194,126 @@ export class HomePage implements OnDestroy {
     ).length;
 
     this.updateBuddyBannerState();
-
   }
 
   private loadUserProfile(userProfile: UserProfile | null): void {
-  this.userName = userProfile?.fullName ?? 'User';
-}
+    this.userName = userProfile?.fullName ?? 'User';
+  }
 
   private rebuildBuddyStatusKeyMap(): void {
     this.buddyStatusKeyMap.clear();
+
     for (const buddy of this.userBuddies) {
-      const canonical = buddy.buddyUid  || buddy.id;
-      if (buddy.id)       this.buddyStatusKeyMap.set(buddy.id, canonical);
-      if (buddy.buddyUid) this.buddyStatusKeyMap.set(buddy.buddyUid, canonical);
+      const canonical = buddy.buddyUid || buddy.id;
+
+      if (buddy.id) {
+        this.buddyStatusKeyMap.set(buddy.id, canonical);
+      }
+
+      if (buddy.buddyUid) {
+        this.buddyStatusKeyMap.set(buddy.buddyUid, canonical);
+      }
     }
   }
 
-startEmergencyHold(event: PointerEvent): void {
+  // TOP 3 ALLERGENS
 
-  // Prevent triggering while another emergency is active
-  if (
-    this.isEmergencyActive ||
-    this.showEmergencyCountdown ||
-    this.showEmergencySending ||
-    this.emergencyHoldTimer
-  ) {
-    return;
+  get topAllergies(): AllergyWithSeverity[] {
+    const severityRank: Record<string, number> = {
+      'life-threatening': 4,
+      'severe': 3,
+      'moderate': 2,
+      'mild': 1
+    };
+
+    return this.userAllergies
+      .map((allergy, index) => ({ allergy, index }))
+      .sort((a, b) => {
+        const severityA =
+          severityRank[a.allergy.severity?.toLowerCase() ?? ''] ?? 0;
+
+        const severityB =
+          severityRank[b.allergy.severity?.toLowerCase() ?? ''] ?? 0;
+
+        return severityB - severityA || a.index - b.index;
+      })
+      .slice(0, 3)
+      .map(item => item.allergy);
   }
 
-  // Track the pointer that started the hold
-  this.activeEmergencyPointerId = event.pointerId;
-
-  const button = event.currentTarget as HTMLButtonElement;
-
-  // Keep tracking the pointer even if it moves outside the button
-  try {
-    button.setPointerCapture(event.pointerId);
-  } catch (error) {
-    console.warn('Could not capture SOS pointer:', error);
+  getAllergyDisplayName(allergy: AllergyWithSeverity): string {
+    return allergy.value || allergy.label || allergy.name || 'Unnamed allergen';
   }
 
-  this.isHoldingEmergency = true;
+  getSeverityColor(severity: string): string {
+    switch (severity?.toLowerCase()) {
+      case 'life-threatening':
+      case 'severe':
+        return 'danger';
 
-  // Start the 2-second hold timer
-  this.emergencyHoldTimer = setTimeout(() => {
+      case 'moderate':
+        return 'warning';
 
-    this.emergencyHoldTimer = null;
+      case 'mild':
+        return 'success';
+
+      default:
+        return 'medium';
+    }
+  }
+
+  // EMERGENCY HOLD
+
+  startEmergencyHold(event: PointerEvent): void {
+    if (
+      this.isEmergencyActive ||
+      this.showEmergencyCountdown ||
+      this.showEmergencySending ||
+      this.emergencyHoldTimer
+    ) {
+      return;
+    }
+
+    this.activeEmergencyPointerId = event.pointerId;
+
+    const button = event.currentTarget as HTMLButtonElement;
+
+    try {
+      button.setPointerCapture(event.pointerId);
+    } catch (error) {
+      console.warn('Could not capture SOS pointer:', error);
+    }
+
+    this.isHoldingEmergency = true;
+
+    this.emergencyHoldTimer = setTimeout(() => {
+      this.emergencyHoldTimer = null;
+      this.isHoldingEmergency = false;
+      this.activeEmergencyPointerId = null;
+
+      this.triggerEmergency();
+    }, this.EMERGENCY_HOLD_DURATION);
+  }
+
+  endEmergencyHold(event?: PointerEvent): void {
+    if (
+      event &&
+      this.activeEmergencyPointerId !== null &&
+      event.pointerId !== this.activeEmergencyPointerId
+    ) {
+      return;
+    }
+
     this.isHoldingEmergency = false;
     this.activeEmergencyPointerId = null;
 
-    // Start the existing emergency countdown
-    this.triggerEmergency();
-
-  }, this.EMERGENCY_HOLD_DURATION);
-}
-
-
-endEmergencyHold(event?: PointerEvent): void {
-
-  // Ignore events from a different pointer
-  if (
-    event &&
-    this.activeEmergencyPointerId !== null &&
-    event.pointerId !== this.activeEmergencyPointerId
-  ) {
-    return;
+    if (this.emergencyHoldTimer) {
+      clearTimeout(this.emergencyHoldTimer);
+      this.emergencyHoldTimer = null;
+    }
   }
-
-  this.isHoldingEmergency = false;
-  this.activeEmergencyPointerId = null;
-
-  // Cancel the timer if the user releases before 2 seconds
-  if (this.emergencyHoldTimer) {
-    clearTimeout(this.emergencyHoldTimer);
-    this.emergencyHoldTimer = null;
-  }
-}
 
   triggerEmergency(): void {
-
-    //1. Check if there's an active alert
     if (this.isEmergencyActive) {
       this.presentToast('An emergency alert is already active.', 'warning');
       return;
@@ -264,7 +323,6 @@ endEmergencyHold(event?: PointerEvent): void {
       return;
     }
 
-    //2. 3-second countdown so the user can cancel an accidental alert
     this.showEmergencyCountdown = true;
     this.startCountdown();
   }
@@ -275,23 +333,20 @@ endEmergencyHold(event?: PointerEvent): void {
     try {
       this.sendingStep = 'preparing';
 
-      if (!(await this.validateEmergencyState())) {
-        return;
-      }
-      if (!(await this.validateLocationPermission())) {
-         return;
-      }
-      if (!(await this.validateAuthentication())) {
-        return;
-      }
-      await this.triggerEmergencyWorkflow();
+      if (!(await this.validateEmergencyState())) return;
+      if (!(await this.validateLocationPermission())) return;
+      if (!(await this.validateAuthentication())) return;
 
+      await this.triggerEmergencyWorkflow();
 
     } catch (error) {
       this.emergencyAlertService.stopEmergencyAlarmSound();
 
       console.error('Error triggering emergency alert:', error);
-      await this.presentToast('Failed to send emergency alert. Please try again.','danger');
+      await this.presentToast(
+        'Failed to send emergency alert. Please try again.',
+        'danger'
+      );
 
     } finally {
       this.showEmergencySending = false;
@@ -299,54 +354,57 @@ endEmergencyHold(event?: PointerEvent): void {
   }
 
   private async validateEmergencyState(): Promise<boolean> {
-      if (!this.isEmergencyActive) {
-        return true;
-      }
+    if (!this.isEmergencyActive) {
+      return true;
+    }
 
-    await this.presentToast('An emergency alert is already active.','warning');
+    await this.presentToast(
+      'An emergency alert is already active.',
+      'warning'
+    );
+
     return false;
   }
 
   private async validateLocationPermission(): Promise<boolean> {
-      this.sendingStep = 'location';
+    this.sendingStep = 'location';
 
-      const hasLocationPermission = await this.ensureLocationPermission();
+    const hasLocationPermission = await this.ensureLocationPermission();
 
-      if (hasLocationPermission) {
-        return true;
-      }
-
-      await this.presentToast(
-        'Location permission is required before sending an emergency alert.',
-        'danger'
-      );
-
-      return false;
+    if (hasLocationPermission) {
+      return true;
     }
+
+    await this.presentToast(
+      'Location permission is required before sending an emergency alert.',
+      'danger'
+    );
+
+    return false;
+  }
 
   private async validateAuthentication(): Promise<boolean> {
+    const currentUser = await this.authService.waitForAuthInit();
 
-      const currentUser = await this.authService.waitForAuthInit();
-
-      if (currentUser) {
-        return true;
-      }
-
-      await this.presentToast(
-        'You must be logged in to send an emergency alert.',
-        'danger'
-      );
-
-      await this.router.navigate(['/login']);
-
-      return false;
+    if (currentUser) {
+      return true;
     }
 
-  private async triggerEmergencyWorkflow(): Promise<void> {
+    await this.presentToast(
+      'You must be logged in to send an emergency alert.',
+      'danger'
+    );
 
+    await this.router.navigate(['/login']);
+
+    return false;
+  }
+
+  private async triggerEmergencyWorkflow(): Promise<void> {
     this.sendingStep = 'sending';
 
-    const result = await this.emergencyAlertService.triggerEmergencyAlert('manual');
+    const result =
+      await this.emergencyAlertService.triggerEmergencyAlert('manual');
 
     this.currentEmergencyId = result.emergencyId;
 
@@ -357,18 +415,19 @@ endEmergencyHold(event?: PointerEvent): void {
     this.sendingStep = 'waiting';
 
     await this.notifyUserAfterSend(this.userBuddies.length);
-
   }
 
   private async ensureLocationPermission(): Promise<boolean> {
     try {
-      const alreadyGranted = await this.locationPermissionService.isLocationAvailable();
+      const alreadyGranted =
+        await this.locationPermissionService.isLocationAvailable();
 
       if (alreadyGranted) {
         return true;
       }
 
-      const result = await this.locationPermissionService.requestLocationPermissions();
+      const result =
+        await this.locationPermissionService.requestLocationPermissions();
 
       if (!result.granted) {
         console.warn('Location permission not granted:', result.message);
@@ -378,84 +437,90 @@ endEmergencyHold(event?: PointerEvent): void {
       return true;
 
     } catch (error) {
-      console.warn('Error checking/requesting location permission:', error);
+      console.warn(
+        'Error checking/requesting location permission:',
+        error
+      );
       return false;
     }
   }
 
-
   private activateEmergencyState(
-    locationData?: { latitude: number; longitude: number; accuracy?: number },
-    ): void {
-        this.isEmergencyActive = true;
-        this.emergencyStartTime = new Date();
-        this.buddyResponses = {};
+    locationData?: {
+      latitude: number;
+      longitude: number;
+      accuracy?: number;
+    },
+  ): void {
+    this.isEmergencyActive = true;
+    this.emergencyStartTime = new Date();
+    this.buddyResponses = {};
 
-        if (locationData) {
-          this.emergencyLocation = locationData;
-          this.emergencyAddress = 'GPS location available';
-        } else {
-          this.emergencyLocation = null;
-          this.emergencyAddress = 'Location unavailable';
-        }
-
-        this.isEmergencyAddressLoading = false;
+    if (locationData) {
+      this.emergencyLocation = locationData;
+      this.emergencyAddress = 'GPS location available';
+    } else {
+      this.emergencyLocation = null;
+      this.emergencyAddress = 'Location unavailable';
     }
 
+    this.isEmergencyAddressLoading = false;
+  }
 
-    private async notifyUserAfterSend(buddyCount: number): Promise<void> {
-      if (buddyCount  > 0) {
-        await this.presentToast(
-          `Emergency alert sent to ${buddyCount} connections. Notifications are being delivered.`,
-          'success'
-        );
-      } else {
-        await this.presentToast(
-          'No emergency contacts available. Please contact emergency services.',
-          'danger'
-        );
-        await this.callEmergencyHotlines();
-      }
+  private async notifyUserAfterSend(buddyCount: number): Promise<void> {
+    if (buddyCount > 0) {
+      await this.presentToast(
+        `Emergency alert sent to ${buddyCount} connections. Notifications are being delivered.`,
+        'success'
+      );
+    } else {
+      await this.presentToast(
+        'No emergency contacts available. Please contact emergency services.',
+        'danger'
+      );
+
+      await this.callEmergencyHotlines();
+    }
+  }
+
+  async restoreActiveEmergency(): Promise<void> {
+    const currentUser = await this.authService.waitForAuthInit();
+    if (!currentUser) return;
+
+    const emergencies =
+      await this.emergencyService.getUserEmergenciesByStatus(
+        currentUser.uid,
+        [
+          EmergencyStatusValues.ACTIVE,
+          EmergencyStatusValues.RESPONDING,
+        ],
+      );
+
+    if (!emergencies.length) {
+      this.clearEmergencyState();
+      return;
     }
 
+    const emergency = emergencies[0];
 
-async restoreActiveEmergency(): Promise<void> {
-  const currentUser = await this.authService.waitForAuthInit();
-  if (!currentUser) return;
+    this.restoreEmergencyState(emergency);
+    this.restoreEmergencyAddress(emergency);
+    this.restoreBuddyInformation(emergency, currentUser.uid, false);
 
-  const emergencies = await this.emergencyService.getUserEmergenciesByStatus(
-    currentUser.uid,
-    [EmergencyStatusValues.ACTIVE,
-    EmergencyStatusValues.RESPONDING,],
-  );
-
-  if (!emergencies.length) {
-    this.clearEmergencyState();
-    return;
+    if (this.currentEmergencyId) {
+      await this.resumeEmergencyServices();
+    }
   }
 
-  const emergency = emergencies[0];
+  private restoreEmergencyState(emergency: EmergencyAlert): void {
+    this.currentEmergencyId = emergency.id ?? null;
+    this.isEmergencyActive = true;
 
-  this.restoreEmergencyState(emergency);
-  this.restoreEmergencyAddress(emergency);
-  this.restoreBuddyInformation(emergency, currentUser.uid,false);
-
-
-
-  if (this.currentEmergencyId) {
-await this.resumeEmergencyServices();
+    this.emergencyStartTime =
+      emergency.timestamp instanceof Timestamp
+        ? emergency.timestamp.toDate()
+        : emergency.timestamp;
   }
-}
-
-private restoreEmergencyState(emergency: EmergencyAlert): void {
-  this.currentEmergencyId = emergency.id ?? null;
-  this.isEmergencyActive = true;
-
-  this.emergencyStartTime =
-    emergency.timestamp instanceof Timestamp
-      ? emergency.timestamp.toDate()
-      : emergency.timestamp;
-}
 
   private restoreEmergencyAddress(emergency: EmergencyAlert): void {
     this.emergencyAddress = emergency.displayAddress
@@ -472,7 +537,6 @@ private restoreEmergencyState(emergency: EmergencyAlert): void {
     currentUserId: string,
     announceChanges = true
   ): void {
-
     if (emergency.buddyResponses) {
       this.processBuddyResponses(
         emergency.buddyResponses,
@@ -489,140 +553,125 @@ private restoreEmergencyState(emergency: EmergencyAlert): void {
     }
 
     if (
-      emergency.status === EmergencyStatusValues.RESPONDING  &&
+      emergency.status === EmergencyStatusValues.RESPONDING &&
       emergency.responderId
     ) {
-      this.respondingBuddy =
-        this.buildResponderInfo(emergency);
+      this.respondingBuddy = this.buildResponderInfo(emergency);
     }
   }
 
   private async resumeEmergencyServices(): Promise<void> {
-
-  if (this.currentEmergencyId) {
-    this.emergencyService.startPatientLocationTracking(
-      this.currentEmergencyId
-    );
-  }
-
-  try {
-    await this.emergencyAlertService.playEmergencyAlarmSound(
-      this.buildEmergencySpeechText()
-    );
-  } catch (error) {
-    console.warn(
-      'Could not resume emergency alarm sound:',
-      error
-    );
-  }
-
-  this.listenForEmergencyResponses();
-
-}
-
-
-listenForEmergencyResponses(): void {
-  if (!this.currentEmergencyId) return;
-
-  this.listenForResponderUpdates();
-  this.listenForEmergencyUpdates();
-}
-
-private listenForResponderUpdates(): void {
-
-  const responseSub =
-    this.emergencyService.emergencyResponse$
-      .subscribe(response => {
-
-        if (
-          !response ||
-          response.emergencyId !== this.currentEmergencyId
-        ) {
-          return;
-        }
-
-        this.respondingBuddy =
-          this.buildResponderInfo(response);
-
-        this.presentToast(
-          `${response.responderName ?? 'A responder'} is on the way.`
-        );
-      });
-
-  this.subscriptions.push(responseSub);
-}
-
-private listenForEmergencyUpdates(): void {
-
-  const docSub =
-    this.emergencyService.userEmergency$
-      .subscribe(emergency => {
-
-        if (
-          !emergency ||
-          emergency.id !== this.currentEmergencyId
-        ) {
-          return;
-        }
-
-        this.handleEmergencyUpdate(emergency);
-
-      });
-
-  this.subscriptions.push(docSub);
-}
-
-      private handleEmergencyUpdate(
-      emergency: EmergencyAlert
-    ): void {
-
-      if (emergency.status === EmergencyStatusValues.RESOLVED) {
-        this.clearEmergencyState();
-        return;
-      }
-
-      if (emergency.displayAddress) {
-        this.emergencyAddress = emergency.displayAddress;
-        this.isEmergencyAddressLoading = false;
-      }
-
-      if (emergency.location) {
-        this.emergencyLocation = {
-          latitude: emergency.location.latitude,
-          longitude: emergency.location.longitude,
-        };
-      }
-
-      if (emergency.buddyResponses) {
-        this.processBuddyResponses(emergency.buddyResponses);
-      }
-
-      if (
-        emergency.status === EmergencyStatusValues.RESPONDING &&
-        emergency.responderId
-      ) {
-        this.respondingBuddy = this.buildResponderInfo(emergency);
-      }
+    if (this.currentEmergencyId) {
+      this.emergencyService.startPatientLocationTracking(
+        this.currentEmergencyId
+      );
     }
 
+    try {
+      await this.emergencyAlertService.playEmergencyAlarmSound(
+        this.buildEmergencySpeechText()
+      );
+    } catch (error) {
+      console.warn(
+        'Could not resume emergency alarm sound:',
+        error
+      );
+    }
 
+    this.listenForEmergencyResponses();
+  }
 
-      listenForNotificationStatus(): void {
-        const sub = this.emergencyNotificationService.notificationStatus$.subscribe(status => {
+  listenForEmergencyResponses(): void {
+    if (!this.currentEmergencyId) return;
+
+    this.listenForResponderUpdates();
+    this.listenForEmergencyUpdates();
+  }
+
+  private listenForResponderUpdates(): void {
+    const responseSub =
+      this.emergencyService.emergencyResponse$
+        .subscribe(response => {
+          if (
+            !response ||
+            response.emergencyId !== this.currentEmergencyId
+          ) {
+            return;
+          }
+
+          this.respondingBuddy =
+            this.buildResponderInfo(response);
+
+          this.presentToast(
+            `${response.responderName ?? 'A responder'} is on the way.`
+          );
+        });
+
+    this.subscriptions.push(responseSub);
+  }
+
+  private listenForEmergencyUpdates(): void {
+    const docSub =
+      this.emergencyService.userEmergency$
+        .subscribe(emergency => {
+          if (
+            !emergency ||
+            emergency.id !== this.currentEmergencyId
+          ) {
+            return;
+          }
+
+          this.handleEmergencyUpdate(emergency);
+        });
+
+    this.subscriptions.push(docSub);
+  }
+
+  private handleEmergencyUpdate(emergency: EmergencyAlert): void {
+    if (emergency.status === EmergencyStatusValues.RESOLVED) {
+      this.clearEmergencyState();
+      return;
+    }
+
+    if (emergency.displayAddress) {
+      this.emergencyAddress = emergency.displayAddress;
+      this.isEmergencyAddressLoading = false;
+    }
+
+    if (emergency.location) {
+      this.emergencyLocation = {
+        latitude: emergency.location.latitude,
+        longitude: emergency.location.longitude,
+      };
+    }
+
+    if (emergency.buddyResponses) {
+      this.processBuddyResponses(emergency.buddyResponses);
+    }
+
+    if (
+      emergency.status === EmergencyStatusValues.RESPONDING &&
+      emergency.responderId
+    ) {
+      this.respondingBuddy = this.buildResponderInfo(emergency);
+    }
+  }
+
+  listenForNotificationStatus(): void {
+    const sub =
+      this.emergencyNotificationService.notificationStatus$
+        .subscribe(status => {
           this.notificationStatus = { ...status };
         });
-        this.subscriptions.push(sub);
-      }
 
-  /**
-   * Normalises the raw buddyResponses map from Firestore, emits toasts for
-   * status changes, and checks whether all responders are unavailable.
-   *
-   * @param responses   Raw Firestore map.
-   * @param excludeUid  Optional UID to skip (e.g. current user on restore).
-   * @param announceChanges  Whether to announce status changes.
-   */
-  private processBuddyResponses(responses: Record<string, BuddyResponsePayload>, excludeUid?: string,  announceChanges = true): void {
+    this.subscriptions.push(sub);
+  }
+
+  private processBuddyResponses(
+    responses: Record<string, BuddyResponsePayload>,
+    excludeUid?: string,
+    announceChanges = true
+  ): void {
     const previous = { ...this.buddyResponses };
     this.buddyResponses = {};
 
@@ -633,12 +682,12 @@ private listenForEmergencyUpdates(): void {
       const newStatus = response.status;
 
       this.buddyResponses[buddyId] = {
-       status: response.status,
+        status: response.status,
         timestamp: response.timestamp?.toDate?.() ?? new Date(),
         name: response.name ?? 'Buddy',
       };
 
-      if (announceChanges) { 
+      if (announceChanges) {
         this.handleBuddyStatusChange(
           response.name ?? 'A buddy',
           oldStatus,
@@ -655,58 +704,43 @@ private listenForEmergencyUpdates(): void {
     oldStatus: BuddyResponseStatus | undefined,
     newStatus: BuddyResponseStatus,
   ): void {
-
-    // Prevent duplicate announcements
     if (newStatus === oldStatus) {
       return;
     }
 
     switch (newStatus) {
-
-      // BUDDY ACCEPTED
-      
       case BuddyStatus.RESPONDED:
-
         this.presentToast(
           `${buddyName} accepted your emergency alert.`,
           'success'
         );
 
-        // 🔊 Speak the response
         void this.emergencyAlertService.speakBuddyResponse(
           buddyName,
           'accepted'
         );
 
         break;
-      
-      // BUDDY DECLINED
-      
-      case BuddyStatus.CANNOT_RESPOND:
 
+      case BuddyStatus.CANNOT_RESPOND:
         this.presentToast(
           `${buddyName} declined your emergency alert.`,
           'warning'
         );
 
-        // 🔊 Speak the response
         void this.emergencyAlertService.speakBuddyResponse(
           buddyName,
           'declined'
         );
 
         break;
-      
-      // BUDDY DID NOT RESPOND
-      
-      case BuddyStatus.TIMED_OUT:
 
+      case BuddyStatus.TIMED_OUT:
         this.presentToast(
           `${buddyName} did not respond in time.`,
           'warning'
         );
 
-        // 🔊 Speak the response
         void this.emergencyAlertService.speakBuddyResponse(
           buddyName,
           'timeout'
@@ -721,7 +755,9 @@ private listenForEmergencyUpdates(): void {
     if (!responses.length) return;
 
     const allUnavailable = responses.every(
-      r => r.status === BuddyStatus.CANNOT_RESPOND || r.status === BuddyStatus.TIMED_OUT,
+      r =>
+        r.status === BuddyStatus.CANNOT_RESPOND ||
+        r.status === BuddyStatus.TIMED_OUT,
     );
 
     if (allUnavailable) {
@@ -743,8 +779,12 @@ private listenForEmergencyUpdates(): void {
           text: 'Resolve',
           handler: async () => {
             try {
-              await this.emergencyService.resolveEmergency(this.currentEmergencyId!);
+              await this.emergencyService.resolveEmergency(
+                this.currentEmergencyId!
+              );
+
               this.clearEmergencyState();
+
               await this.presentToast('Emergency resolved successfully');
             } catch (error) {
               console.error('Error resolving emergency:', error);
@@ -784,7 +824,9 @@ private listenForEmergencyUpdates(): void {
   }
 
   getBuddyResponseStatus(buddyId: string): string {
-    const resolvedId = this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
+    const resolvedId =
+      this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
+
     const response = this.buddyResponses[resolvedId];
     if (!response) return 'Unknown';
 
@@ -805,15 +847,24 @@ private listenForEmergencyUpdates(): void {
   }
 
   getBuddyResponseColor(buddyId: string): string {
-    const resolvedId = this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
+    const resolvedId =
+      this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
+
     const response = this.buddyResponses[resolvedId];
     if (!response) return 'medium';
 
     switch (response.status) {
-      case NotificationStatusValues.SENT:           return 'warning';
-      case BuddyStatus.RESPONDED:      return 'success';
-      case BuddyStatus.CANNOT_RESPOND: return 'danger';
-      default:               return 'medium';
+      case NotificationStatusValues.SENT:
+        return 'warning';
+
+      case BuddyStatus.RESPONDED:
+        return 'success';
+
+      case BuddyStatus.CANNOT_RESPOND:
+        return 'danger';
+
+      default:
+        return 'medium';
     }
   }
 
@@ -823,40 +874,74 @@ private listenForEmergencyUpdates(): void {
 
   getNotificationStatus(buddyId: string): string {
     const status = this.resolvedNotificationStatus(buddyId);
+
     switch (status) {
-      case NotificationStatusValues.SENDING:   return 'Sending alert...';
-      case NotificationStatusValues.PENDING:   return 'Waiting...';
-      case NotificationStatusValues.SENT:      return 'Alert sent';
-      case NotificationStatusValues.DELIVERED: return 'Alert received';
-     case NotificationStatusValues.RECEIVED_IN_APP: return 'Seen in app';
-      case NotificationStatusValues.FAILED:    return 'Couldn’t reach contact';
-      default:        return 'Waiting...';
+      case NotificationStatusValues.SENDING:
+        return 'Sending alert...';
+
+      case NotificationStatusValues.PENDING:
+        return 'Waiting...';
+
+      case NotificationStatusValues.SENT:
+        return 'Alert sent';
+
+      case NotificationStatusValues.DELIVERED:
+        return 'Alert received';
+
+      case NotificationStatusValues.RECEIVED_IN_APP:
+        return 'Seen in app';
+
+      case NotificationStatusValues.FAILED:
+        return 'Couldn’t reach contact';
+
+      default:
+        return 'Waiting...';
     }
   }
 
   getNotificationStatusColor(buddyId: string): string {
     const status = this.resolvedNotificationStatus(buddyId);
+
     switch (status) {
-      case NotificationStatusValues.SENDING:   return 'warning';
-      case NotificationStatusValues.PENDING:   return 'medium';
-      case NotificationStatusValues.SENT:      return 'primary';
-      case NotificationStatusValues.DELIVERED: return 'success';
-      case NotificationStatusValues.RECEIVED_IN_APP: return 'info';
-      case NotificationStatusValues.FAILED:    return 'danger';
-      default:        return 'medium';
+      case NotificationStatusValues.SENDING:
+        return 'warning';
+
+      case NotificationStatusValues.PENDING:
+        return 'medium';
+
+      case NotificationStatusValues.SENT:
+        return 'primary';
+
+      case NotificationStatusValues.DELIVERED:
+        return 'success';
+
+      case NotificationStatusValues.RECEIVED_IN_APP:
+        return 'info';
+
+      case NotificationStatusValues.FAILED:
+        return 'danger';
+
+      default:
+        return 'medium';
     }
   }
 
   shouldShowNotificationBadge(buddyId: string): boolean {
-    const resolvedId = this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
-    return this.buddyResponses[resolvedId]?.status !== BuddyStatus.CANNOT_RESPOND;
+    const resolvedId =
+      this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
+
+    return this.buddyResponses[resolvedId]?.status !==
+      BuddyStatus.CANNOT_RESPOND;
   }
 
   private resolvedNotificationStatus(
     buddyId: string,
   ): NotificationStatus {
-    const resolvedId = this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
-    return this.notificationStatus[resolvedId] ?? NotificationStatusValues.PENDING;
+    const resolvedId =
+      this.buddyStatusKeyMap.get(buddyId) ?? buddyId;
+
+    return this.notificationStatus[resolvedId] ??
+      NotificationStatusValues.PENDING;
   }
 
   shouldShowHotlineFallback(): boolean {
@@ -867,7 +952,9 @@ private listenForEmergencyUpdates(): void {
 
     if (ids.length === 0) {
       if (!this.emergencyStartTime) return false;
-      return Date.now() - this.emergencyStartTime.getTime() > HOTLINE_FALLBACK_DELAY_MS;
+
+      return Date.now() - this.emergencyStartTime.getTime() >
+        HOTLINE_FALLBACK_DELAY_MS;
     }
 
     return ids.every(
@@ -883,12 +970,13 @@ private listenForEmergencyUpdates(): void {
       message:
         'No buddies are available. You can contact emergency services directly instead.',
       buttons: [
-        { text: 'Call 911',           handler: () => this.callNumber('911') },
-        { text: 'Call 117',           handler: () => this.callNumber('117') },
+        { text: 'Call 911', handler: () => this.callNumber('911') },
+        { text: 'Call 117', handler: () => this.callNumber('117') },
         { text: 'Call Red Cross 143', handler: () => this.callNumber('143') },
         { text: 'Cancel', role: 'cancel' },
       ],
     });
+
     await alert.present();
   }
 
@@ -904,13 +992,14 @@ private listenForEmergencyUpdates(): void {
     this.router.navigate(['/tabs/pollen-map']);
   }
 
-
   getAllergensCount(): number {
     return this.userAllergies?.length ?? 0;
   }
 
   async openAddAllergiesModal(): Promise<void> {
-    const allergyOptions = await this.allergyManager.loadAllergyOptions();
+    const allergyOptions =
+      await this.allergyManager.loadAllergyOptions();
+
     await this.allergyModalService.openEditAllergiesModal(
       allergyOptions,
       () => this.loadUserData(),
@@ -936,8 +1025,10 @@ private listenForEmergencyUpdates(): void {
       position: 'top',
       color,
     });
+
     await toast.present();
   }
+
   private unsubscribeAll(): void {
     this.subscriptions.forEach(s => s.unsubscribe());
     this.subscriptions = [];
@@ -946,8 +1037,10 @@ private listenForEmergencyUpdates(): void {
   /** Maps any shape of emergency/response document to a consistent ResponderInfo. */
   private buildResponderInfo(source: ResponderSource): ResponderInfo {
     return {
-      responderName: source.responderName ?? source.responder_name ?? 'A buddy',
-      estimatedTime: source.estimatedArrival ? `${source.estimatedArrival} min` : 'Calculating...',
+      responderName:
+        source.responderName ?? source.responder_name ?? 'A buddy',
+      estimatedTime:
+        source.estimatedArrival ? `${source.estimatedArrival} min` : 'Calculating...',
       distance: source.distance ?? 0,
       estimatedArrival: source.estimatedArrival ?? 0,
       emergencyId: source.emergencyId ?? source.id ?? '',
@@ -971,64 +1064,56 @@ private listenForEmergencyUpdates(): void {
   }
 
   startCountdown(): void {
+    this.countdown = 3;
 
-  this.countdown = 3;
-
-  if (this.countdownTimer) {
-    clearInterval(this.countdownTimer);
-  }
-
-  this.countdownTimer = setInterval(() => {
-
-    this.countdown--;
-
-    if (this.countdown <= 0) {
-
-      clearInterval(this.countdownTimer!);
-      this.countdownTimer = null;
-
-      this.showEmergencyCountdown = false;
-
-      this.sendEmergencyAlert();
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
     }
 
-  }, 1000);
+    this.countdownTimer = setInterval(() => {
+      this.countdown--;
 
-}
+      if (this.countdown <= 0) {
+        clearInterval(this.countdownTimer!);
+        this.countdownTimer = null;
 
-cancelEmergencyCountdown(): void {
+        this.showEmergencyCountdown = false;
 
-  if (this.countdownTimer) {
-    clearInterval(this.countdownTimer);
-    this.countdownTimer = null;
+        this.sendEmergencyAlert();
+      }
+    }, 1000);
   }
 
-  this.showEmergencyCountdown = false;
+  cancelEmergencyCountdown(): void {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
 
-}
-
-getEmergencyDuration(): string {
-  if (!this.emergencyStartTime) {
-    return 'Just now';
+    this.showEmergencyCountdown = false;
   }
 
-  const elapsed = Math.floor(
-    (Date.now() - this.emergencyStartTime.getTime()) / 1000
-  );
+  getEmergencyDuration(): string {
+    if (!this.emergencyStartTime) {
+      return 'Just now';
+    }
 
-  if (elapsed < 60) {
-    return `${elapsed} sec ago`;
+    const elapsed = Math.floor(
+      (Date.now() - this.emergencyStartTime.getTime()) / 1000
+    );
+
+    if (elapsed < 60) {
+      return `${elapsed} sec ago`;
+    }
+
+    const minutes = Math.floor(elapsed / 60);
+
+    if (minutes < 60) {
+      return `${minutes} min ago`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+
+    return `${hours} hr ${minutes % 60} min ago`;
   }
-
-  const minutes = Math.floor(elapsed / 60);
-
-  if (minutes < 60) {
-    return `${minutes} min ago`;
-  }
-
-  const hours = Math.floor(minutes / 60);
-
-  return `${hours} hr ${minutes % 60} min ago`;
-}
-
 }

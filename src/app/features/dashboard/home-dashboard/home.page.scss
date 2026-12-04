@@ -1,19 +1,41 @@
+
 /* 
    GENERAL
  */
 
-ion-toolbar {
+ ion-toolbar {
   --background: #036a5d;
   --color: #ffffff;
   --min-height: 46px;
   --border-width: 0;
 }
 
-ion-title { padding-inline: 0; margin-inline-start: -1px; text-align: start; font-size: 18px; font-weight: 700; letter-spacing: 0.1px; }
-ion-menu-button { --color: #ffffff; }
-ion-buttons[slot="start"] { margin-inline-start: 6px; }
-ion-menu-button { width: 36px; --padding-start: 0; --padding-end: 0; }
-ion-header { box-shadow: 0 2px 10px rgba(3, 63, 55, 0.12); }
+ion-title {
+  padding-inline: 0;
+  margin-inline-start: -1px;
+  text-align: start;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+ion-menu-button {
+  --color: #ffffff;
+}
+
+ion-buttons[slot="start"] {
+  margin-inline-start: 6px;
+}
+
+ion-menu-button {
+  width: 36px;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+ion-header {
+  box-shadow: 0 2px 10px rgba(3, 63, 55, 0.12);
+}
 
 ion-content {
   --background: #f5fbfa;
@@ -232,7 +254,6 @@ ion-content {
   }
 }
 
-
 .circle-button:focus-visible {
   outline: 4px solid #183f39;
   outline-offset: 9px;
@@ -254,7 +275,6 @@ ion-content {
 }
 
 .instruction-text {
-  /* Keep the label well inside the curved edge of the SOS circle. */
   width: calc(100% - 48px);
   max-width: 120px;
   margin: 6px 0 0;
@@ -292,6 +312,169 @@ ion-content {
   --background: #ffffff;
   font-weight: 700;
   height: 48px;
+}
+
+
+/* 
+   TOP ALLERGENS CARD
+ */
+
+.top-allergens-card {
+  margin: 8px 0 10px;
+  padding: 0;
+
+  background: #ffffff;
+  border: 1px solid rgba(3, 106, 93, 0.10);
+  border-radius: 18px;
+
+  box-shadow: 0 6px 18px rgba(15, 42, 38, 0.07);
+
+  overflow: hidden;
+}
+
+/* Card Header */
+
+.top-allergens-card ion-card-header {
+  padding: 16px 16px 10px;
+}
+
+.top-allergens-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.top-allergens-header ion-card-title {
+  margin: 0;
+
+  color: #174c44;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.top-allergens-header p {
+  margin: 5px 0 0;
+
+  color: #82918e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.top-allergens-header ion-icon {
+  flex-shrink: 0;
+
+  color: #08796b;
+  font-size: 23px;
+}
+
+/* Card Content */
+
+.top-allergens-card ion-card-content {
+  padding: 4px 16px 14px;
+}
+
+/* Individual Allergen Row */
+
+.top-allergen-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  min-height: 48px;
+  padding: 9px 0;
+
+  border-bottom: 1px solid #edf2f1;
+}
+
+.top-allergen-item:last-of-type {
+  border-bottom: none;
+}
+
+.top-allergen-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  min-width: 0;
+  flex: 1;
+}
+
+.allergen-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 27px;
+  height: 27px;
+
+  border-radius: 9px;
+
+  background: #e8f5f2;
+  color: #036a5d;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.top-allergen-info strong {
+  color: #294d47;
+  font-size: 13px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+/* Severity Badge */
+
+.top-allergen-item ion-badge {
+  flex-shrink: 0;
+
+  padding: 5px 9px;
+
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* Footer */
+
+.top-allergens-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-top: 10px;
+  padding-top: 8px;
+
+  border-top: 1px solid #edf2f1;
+}
+
+.top-allergens-footer span {
+  color: #82918e;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.top-allergens-footer ion-button {
+  margin: 0;
+
+  --color: #036a5d;
+  --padding-start: 5px;
+  --padding-end: 0;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.top-allergens-footer ion-button ion-icon {
+  font-size: 15px;
 }
 
 
@@ -970,15 +1153,16 @@ ion-content {
   box-shadow: 0 24px 70px rgba(18, 34, 31, 0.28);
 }
 
+
+/* 
+   RESPONSIVE - SMALL PHONES
+ */
+
 @media (max-width: 360px) {
   .health-card ion-card-content {
     padding-bottom: 14px;
   }
 }
-
-/* 
-   RESPONSIVE - SMALL PHONES
- */
 
 @media (max-width: 380px) {
 
@@ -1038,6 +1222,29 @@ ion-content {
     width: 100%;
     justify-content: flex-start;
   }
+
+  /* Top Allergens - Small Phones */
+
+  .top-allergens-card ion-card-header {
+    padding: 14px 13px 8px;
+  }
+
+  .top-allergens-card ion-card-content {
+    padding: 4px 13px 12px;
+  }
+
+  .top-allergens-header ion-card-title {
+    font-size: 14px;
+  }
+
+  .top-allergen-info strong {
+    font-size: 12px;
+  }
+
+  .top-allergen-item ion-badge {
+    font-size: 9px;
+    padding: 5px 7px;
+  }
 }
 
 
@@ -1060,6 +1267,7 @@ ion-content {
     padding: 14px 12px 90px;
   }
 }
+
 
 /* 
    TABLETS

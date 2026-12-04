@@ -1,3 +1,4 @@
+
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
@@ -13,7 +14,7 @@ export interface EmergencyInstructionEntry {
   styleUrls: ['./emergency-details-modal.component.scss'],
   standalone: true,
   imports: [CommonModule, IonicModule]
-})  
+})
 export class EmergencyDetailsModalComponent implements OnInit {
   @Input() emergencyMessageName: string = '';
   @Input() userAllergies: any[] = [];
@@ -33,17 +34,18 @@ export class EmergencyDetailsModalComponent implements OnInit {
   @Output() addInstruction = new EventEmitter<void>();
   @Output() openEditAllergies = new EventEmitter<void>();
 
-  activeTab: 'overview' | 'instructions' = 'overview'; 
+  activeTab: 'overview' | 'instructions' = 'overview';
 
   ngOnInit() {}
 
   get generalInstruction(): EmergencyInstructionEntry | null {
-  return this.instructionEntries.find(entry => entry.label === 'General') || null;
-}
+    return this.instructionEntries.find(entry => entry.label === 'General') || null;
+  }
 
   get specificInstructionEntries(): EmergencyInstructionEntry[] {
     return this.instructionEntries.filter(entry => entry.label !== 'General');
   }
+
   get hasSpecificInstructions(): boolean {
     return this.specificInstructionEntries.length > 0;
   }
@@ -51,7 +53,63 @@ export class EmergencyDetailsModalComponent implements OnInit {
   get hasInstructionEntries(): boolean {
     return Array.isArray(this.instructionEntries) && this.instructionEntries.length > 0;
   }
+
+  // ALLERGY SEVERITY
+  getAllergySeverity(allergy: any): string {
+    const severity = (allergy?.severity || '')
+      .toString()
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, ' ');
   
+    if (!severity) return 'Not specified';
+  
+    switch (severity) {
+      case 'mild':
+        return 'Mild';
+  
+      case 'moderate':
+        return 'Moderate';
+  
+      case 'severe':
+        return 'Severe';
+  
+      case 'life threatening':
+        return 'Life-threatening';
+  
+      default:
+        return severity.replace(
+          /\b\w/g,
+          (letter: string) => letter.toUpperCase()
+        );
+    }
+  }
+  
+  getSeverityClass(allergy: any): string {
+    const severity = (allergy?.severity || '')
+      .toString()
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, ' ');
+  
+    switch (severity) {
+      case 'mild':
+        return 'severity-mild';
+  
+      case 'moderate':
+        return 'severity-moderate';
+  
+      case 'severe':
+        return 'severity-severe';
+  
+      case 'life threatening':
+        return 'severity-life-threatening';
+  
+      default:
+        return 'severity-unknown';
+    }
+  }
+
   get formattedDateOfBirth(): string {
     const rawValue = (this.dateOfBirth || '').trim();
     if (!rawValue) {
@@ -85,19 +143,21 @@ export class EmergencyDetailsModalComponent implements OnInit {
   onEditInstruction(label: string, text: string) { this.editInstruction.emit({ label, text }); }
   onTestAudio() { this.testAudio.emit(); }
   onAddInstruction() { this.addInstruction.emit(); }
-  
+
   async handleOpenManageInstructionsModal() {
     // Close this modal first
     this.close.emit();
+
     // Wait a bit for modal to close
     await new Promise(resolve => setTimeout(resolve, 400));
+
     // Then open the manage instructions modal
     if (this.openManageInstructionsModal) {
       this.openManageInstructionsModal();
     }
   }
 
-  setTab(tab: 'overview' | 'instructions' ) {
-  this.activeTab = tab;
-}
+  setTab(tab: 'overview' | 'instructions') {
+    this.activeTab = tab;
+  }
 }
