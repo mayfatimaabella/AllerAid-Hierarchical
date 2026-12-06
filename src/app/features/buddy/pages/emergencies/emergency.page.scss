@@ -612,3 +612,50 @@ ion-card:hover {
   }
 }
 }
+
+.clickable-row {
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #f0f8f7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #17695f;
+    outline-offset: -2px;
+  }
+}
+
+.clickable-card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    background: #f0f8f7;
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #17695f;
+    outline-offset: 2px;
+  }
+}
+
+.view-details-label {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  margin-top: 14px;
+  color: #17695f;
+  font-size: 13px;
+  font-weight: 600;
+}

@@ -562,7 +562,6 @@ import { Component, OnInit,OnDestroy} from '@angular/core';
 
     }
 
-
     
     // VIEW HISTORY DETAILS
     

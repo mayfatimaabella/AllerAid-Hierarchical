@@ -2,6 +2,7 @@ import { Timestamp } from 'firebase/firestore';
 import { EmergencyLocation } from './emergency-location.model';
 import { EmergencyStatus } from './emergency-status.model';
 import { BuddyResponsePayload } from './buddy-response.model';
+import { EmergencyInstruction } from './emergency-instruction.model';
 
 export interface EmergencyAlert {
   id?: string;
@@ -25,10 +26,7 @@ export interface EmergencyAlert {
     name?: string;
     allergies?: string;
     emergencyInstruction?: string;
-    emergencyInstructions?: {
-      allergyName: string;
-      instruction: string;
-    }[];
+    emergencyInstructions?: EmergencyInstruction[];
     emergencyMessage?: {
       audioUrl?: string;
       instructions?: string;

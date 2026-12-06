@@ -1,3 +1,4 @@
+```html
 <ion-header [translucent]="true">
   <ion-toolbar>
 
@@ -23,33 +24,38 @@
 
 <ion-content [fullscreen]="true" class="ion-padding">
 
-  <!--MAIN TABS -->
+  <!-- MAIN TABS -->
 
-  <ion-segment [(ngModel)]="selectedTab" (ionChange)="onTabChange()" class="main-segment">
+  <ion-segment
+    [(ngModel)]="selectedTab"
+    (ionChange)="onTabChange()"
+    class="main-segment">
+
     <!-- INCOMING -->
 
     <ion-segment-button value="incoming">
       <ion-icon name="notifications-outline"></ion-icon>
-
-      <ion-label> Incoming </ion-label>
-
+      <ion-label>Incoming</ion-label>
     </ion-segment-button>
-
 
     <!-- HISTORY -->
 
     <ion-segment-button value="history">
       <ion-icon name="time-outline"></ion-icon>
-
-      <ion-label> History </ion-label>
-
+      <ion-label>History</ion-label>
     </ion-segment-button>
 
   </ion-segment>
 
-  <!-- INCOMING EMERGENCIES -->
 
-  <ion-card *ngIf=" selectedTab === 'incoming' && activeEmergencies.length > 0" class="active-emergency-card">
+  <!-- ================================= -->
+  <!-- INCOMING EMERGENCIES -->
+  <!-- ================================= -->
+
+  <ion-card
+    *ngIf="selectedTab === 'incoming' && activeEmergencies.length > 0"
+    class="active-emergency-card">
+
     <ion-card-header>
 
       <ion-card-title>
@@ -66,36 +72,41 @@
 
     <ion-card-content>
 
-      <div class="emergency-card" *ngFor="let emergency of paginatedActiveEmergencies">
+      <div
+        class="emergency-card"
+        *ngFor="let emergency of paginatedActiveEmergencies">
 
-        <!-- Emergency Header -->
+        <!-- EMERGENCY HEADER -->
 
         <div class="emergency-header">
 
-          <h2> {{ emergency.userName }} </h2>
+          <h2>{{ emergency.userName }}</h2>
 
-          <ion-badge [color]="getStatusColor(getStatusDisplay(emergency))">
+          <ion-badge
+            [color]="getStatusColor(getStatusDisplay(emergency))">
+
             {{ getStatusDisplay(emergency) | titlecase }}
+
           </ion-badge>
 
         </div>
 
-        <!-- Emergency Details -->
+
+        <!-- EMERGENCY DETAILS -->
 
         <div class="emergency-details">
 
           <p>
-            
             {{ emergency.displayAddress || getLocationDisplay(emergency.location) }}
           </p>
 
           <p>
-            <strong> Time: </strong> {{ getTimeAgo(emergency.timestamp) }}
+            <strong>Time:</strong>
+            {{ getTimeAgo(emergency.timestamp) }}
           </p>
 
-
           <p>
-            <strong> Allergies: </strong>
+            <strong>Allergies:</strong>
 
             {{
               emergency.allergies?.join(', ') ||
@@ -104,12 +115,9 @@
 
           </p>
 
-
           <p *ngIf="emergency.instruction">
 
-            <strong>
-              Instructions:
-            </strong>
+            <strong>Instructions:</strong>
 
             {{ emergency.instruction }}
 
@@ -118,13 +126,11 @@
         </div>
 
 
-
-        <!-- Emergency Actions -->
+        <!-- EMERGENCY ACTIONS -->
 
         <div class="emergency-actions">
 
-
-          <!-- Respond -->
+          <!-- RESPOND -->
 
           <ion-button
             *ngIf="getStatusDisplay(emergency) === 'active'"
@@ -143,8 +149,7 @@
           </ion-button>
 
 
-
-          <!-- Map -->
+          <!-- MAP -->
 
           <ion-button
             expand="block"
@@ -162,8 +167,7 @@
           </ion-button>
 
 
-
-          <!-- Dismiss -->
+          <!-- DISMISS -->
 
           <ion-button
             expand="block"
@@ -180,7 +184,8 @@
 
           </ion-button>
 
-          <!-- Call -->
+
+          <!-- CALL -->
 
           <ion-button
             expand="block"
@@ -200,6 +205,7 @@
         </div>
 
       </div>
+
 
       <!-- INCOMING PAGINATION -->
 
@@ -238,7 +244,7 @@
   </ion-card>
 
 
-  <!--NO ACTIVE EMERGENCIES -->
+  <!-- NO ACTIVE EMERGENCIES -->
 
   <div
     class="empty-state"
@@ -252,197 +258,267 @@
       size="large">
     </ion-icon>
 
-    <p>
-      No active emergencies
-    </p>
+    <p>No active emergencies</p>
 
-    <p>
-      This is good news!
-    </p>
+    <p>This is good news!</p>
 
   </div>
 
-  <!--HISTORY -->
 
-  <ion-card *ngIf="selectedTab === 'history'" class="history-card">
+  <!-- ================================= -->
+  <!-- EMERGENCY HISTORY -->
+  <!-- ================================= -->
 
-  <ion-card-header>
-    <ion-card-title class="history-title">
-      <ion-icon name="time-outline"></ion-icon>
-      Emergency History
-    </ion-card-title>
-  </ion-card-header>
+  <ion-card
+    *ngIf="selectedTab === 'history'"
+    class="history-card">
 
-  <ion-card-content>
+    <ion-card-header>
 
-    <!-- DESKTOP / TABLET VIEW -->
+      <ion-card-title class="history-title">
 
-    <div
-      class="history-table-container"
-      *ngIf="historyEmergencies.length > 0">
+        <ion-icon name="time-outline"></ion-icon>
 
-      <ion-grid class="history-table">
+        Emergency History
 
-        <ion-row class="header-row">
-          <ion-col size="3">
-            <strong>Date</strong>
-          </ion-col>
+      </ion-card-title>
 
-          <ion-col size="4">
-            <strong>Location</strong>
-          </ion-col>
+    </ion-card-header>
 
-          <ion-col size="2.5">
-            <strong>Patient</strong>
-          </ion-col>
 
-          <ion-col size="2.5">
-            <strong>Status</strong>
-          </ion-col>
-        </ion-row>
+    <ion-card-content>
 
-        <ion-row
-          class="history-table-row"
-          *ngFor="let emergency of paginatedHistoryEmergencies">
 
-          <ion-col size="3">
-            {{ formatEmergencyDate(emergency.timestamp) }}
-          </ion-col>
+      <!-- ================================= -->
+      <!-- DESKTOP / TABLET VIEW -->
+      <!-- ================================= -->
 
-          <ion-col size="4" class="history-location">
-            {{ emergency.displayAddress || getLocationDisplay(emergency.location) }}
-          </ion-col>
+      <div
+        class="history-table-container"
+        *ngIf="historyEmergencies.length > 0">
 
-          <ion-col size="2.5">
-            {{ emergency.userName }}
-          </ion-col>
+        <ion-grid class="history-table">
 
-          <ion-col size="2.5">
+          <!-- TABLE HEADER -->
+
+          <ion-row class="header-row">
+
+            <ion-col size="3">
+              <strong>Date</strong>
+            </ion-col>
+
+            <ion-col size="4">
+              <strong>Location</strong>
+            </ion-col>
+
+            <ion-col size="2.5">
+              <strong>Patient</strong>
+            </ion-col>
+
+            <ion-col size="2.5">
+              <strong>Status</strong>
+            </ion-col>
+
+          </ion-row>
+
+
+          <!-- CLICKABLE HISTORY ROWS -->
+
+          <ion-row
+            class="history-table-row clickable-row"
+            *ngFor="let emergency of paginatedHistoryEmergencies"
+            (click)="viewEmergencyDetails(emergency)"
+            tabindex="0"
+            role="button"
+            (keydown.enter)="viewEmergencyDetails(emergency)"
+            (keydown.space)="$event.preventDefault(); viewEmergencyDetails(emergency)">
+
+            <ion-col size="3">
+
+              {{ formatEmergencyDate(emergency.timestamp) }}
+
+            </ion-col>
+
+
+            <ion-col size="4" class="history-location">
+
+              {{ emergency.displayAddress || getLocationDisplay(emergency.location) }}
+
+            </ion-col>
+
+
+            <ion-col size="2.5">
+
+              {{ emergency.userName }}
+
+            </ion-col>
+
+
+            <ion-col size="2.5">
+
+              <ion-badge
+                [color]="getStatusColor(getStatusDisplay(emergency))">
+
+                {{ getStatusDisplay(emergency) | titlecase }}
+
+              </ion-badge>
+
+            </ion-col>
+
+          </ion-row>
+
+        </ion-grid>
+
+      </div>
+
+
+
+      <!-- MOBILE VIEW -->
+
+      <div
+        class="history-mobile-list"
+        *ngIf="historyEmergencies.length > 0">
+
+        <button
+          type="button"
+          class="history-mobile-card clickable-card"
+          *ngFor="let emergency of paginatedHistoryEmergencies"
+          (click)="viewEmergencyDetails(emergency)">
+
+
+          <!-- MOBILE CARD HEADER -->
+
+          <div class="history-mobile-header">
+
+            <div class="history-mobile-date">
+
+              <ion-icon name="calendar-outline"></ion-icon>
+
+              <span>
+                {{ formatEmergencyDate(emergency.timestamp) }}
+              </span>
+
+            </div>
+
+
             <ion-badge
               [color]="getStatusColor(getStatusDisplay(emergency))">
 
               {{ getStatusDisplay(emergency) | titlecase }}
 
             </ion-badge>
-          </ion-col>
 
-        </ion-row>
-
-      </ion-grid>
-
-    </div>
-
-
-    <!-- MOBILE VIEW -->
-
-    <div
-      class="history-mobile-list"
-      *ngIf="historyEmergencies.length > 0">
-
-      <div
-        class="history-mobile-card"
-        *ngFor="let emergency of paginatedHistoryEmergencies">
-
-        <div class="history-mobile-header">
-
-          <div class="history-mobile-date">
-            <ion-icon name="calendar-outline"></ion-icon>
-
-            <span>
-              {{ formatEmergencyDate(emergency.timestamp) }}
-            </span>
           </div>
 
-          <ion-badge
-            [color]="getStatusColor(getStatusDisplay(emergency))">
 
-            {{ getStatusDisplay(emergency) | titlecase }}
+          <!-- PATIENT -->
 
-          </ion-badge>
+          <div class="history-mobile-detail">
 
-        </div>
+            <ion-icon name="person-outline"></ion-icon>
 
-        <div class="history-mobile-detail">
+            <div>
 
-          <ion-icon name="person-outline"></ion-icon>
+              <span class="detail-label">Patient</span>
 
-          <div>
-            <span class="detail-label">Patient</span>
-            <strong>{{ emergency.userName }}</strong>
+              <strong>
+                {{ emergency.userName }}
+              </strong>
+
+            </div>
+
           </div>
 
-        </div>
 
-        <div class="history-mobile-detail">
+          <!-- LOCATION -->
 
-          <ion-icon name="location-outline"></ion-icon>
+          <div class="history-mobile-detail">
 
-          <div>
-            <span class="detail-label">Location</span>
+            <ion-icon name="location-outline"></ion-icon>
 
-            <strong>
-              {{ emergency.displayAddress || getLocationDisplay(emergency.location) }}
-            </strong>
+            <div>
+
+              <span class="detail-label">Location</span>
+
+              <strong>
+                {{ emergency.displayAddress || getLocationDisplay(emergency.location) }}
+              </strong>
+
+            </div>
+
           </div>
 
-        </div>
+
+          <!-- VIEW DETAILS -->
+
+          <div class="view-details-label">
+
+            <span>View Details</span>
+
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+
+          </div>
+
+        </button>
 
       </div>
 
-    </div>
+      <!-- HISTORY PAGINATION -->
 
-    <!-- HISTORY PAGINATION -->
+      <div
+        class="pagination"
+        *ngIf="historyTotalPages > 1">
 
-    <div
-      class="pagination"
-      *ngIf="historyTotalPages > 1">
+        <ion-button
+          fill="clear"
+          [disabled]="historyCurrentPage === 1"
+          (click)="previousHistoryPage()">
 
-      <ion-button
-        fill="clear"
-        [disabled]="historyCurrentPage === 1"
-        (click)="previousHistoryPage()">
+          <ion-icon name="chevron-back-outline"></ion-icon>
 
-        <ion-icon name="chevron-back-outline"></ion-icon>
-        Previous
+          Previous
 
-      </ion-button>
-
-      <span>
-        Page {{ historyCurrentPage }} of {{ historyTotalPages }}
-      </span>
-
-      <ion-button
-        fill="clear"
-        [disabled]="historyCurrentPage === historyTotalPages"
-        (click)="nextHistoryPage()">
-
-        Next
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-
-      </ion-button>
-
-    </div>
+        </ion-button>
 
 
-    <!-- EMPTY HISTORY -->
+        <span>
+          Page {{ historyCurrentPage }} of {{ historyTotalPages }}
+        </span>
 
-    <div
-      *ngIf="historyEmergencies.length === 0"
-      class="empty-state">
 
-      <ion-icon
-        name="checkmark-circle-outline"
-        size="large">
-      </ion-icon>
+        <ion-button
+          fill="clear"
+          [disabled]="historyCurrentPage === historyTotalPages"
+          (click)="nextHistoryPage()">
 
-      <p>No emergency history</p>
+          Next
 
-      <p>Completed emergencies will appear here.</p>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
 
-    </div>
+        </ion-button>
 
-  </ion-card-content>
+      </div>
 
-</ion-card>
+      <!-- EMPTY HISTORY -->
+
+      <div
+        *ngIf="historyEmergencies.length === 0"
+        class="empty-state">
+
+        <ion-icon
+          name="checkmark-circle-outline"
+          size="large">
+        </ion-icon>
+
+        <p>No emergency history</p>
+
+        <p>Completed emergencies will appear here.</p>
+
+      </div>
+
+
+    </ion-card-content>
+
+  </ion-card>
 
 </ion-content>
