@@ -52,14 +52,36 @@
         </ion-item>
       </ng-container> -->
 
-      <ion-item class="medication-field date-field" lines="none">
-        <ion-label position="stacked">Appointment date <span class="required-mark">*</span></ion-label>
-        <ion-datetime-button datetime="visitDate"></ion-datetime-button>
-        <ion-modal [keepContentsMounted]="true"><ng-template>
-          <ion-datetime id="visitDate" [(ngModel)]="visitData.visitDate" name="visitDate"
-            presentation="date" [showDefaultButtons]="true" doneText="Done" cancelText="Cancel"></ion-datetime>
-        </ng-template></ion-modal>
-      </ion-item>
+      <div class="appointment-datetime-row">
+        <ion-item class="medication-field date-field" lines="none">
+          <ion-label position="stacked">Appointment date <span class="required-mark">*</span></ion-label>
+          <ion-button type="button" fill="clear" class="date-time-trigger"
+            (click)="appointmentDateModal.present()">
+            {{ hasSelectedAppointmentDate ? (visitData.visitDate | date:'MMM d, y') : 'Select date' }}
+          </ion-button>
+          <ion-modal #appointmentDateModal class="medication-date-picker-modal" [showBackdrop]="true" [keepContentsMounted]="true"><ng-template>
+            <ion-datetime class="medication-date-picker" id="visitDate" [(ngModel)]="visitData.visitDate" name="visitDate"
+              presentation="date" [showDefaultButtons]="true" doneText="Done" cancelText="Cancel"
+              (ionChange)="onAppointmentDateChange($event)"></ion-datetime>
+          </ng-template></ion-modal>
+        </ion-item>
+        <ion-item class="medication-field date-field" lines="none">
+          <ion-label position="stacked">Appointment time <span class="required-mark">*</span></ion-label>
+          <ion-button type="button" fill="clear" class="date-time-trigger"
+            (click)="appointmentTimeModal.present()">
+            {{ hasSelectedAppointmentTime ? (visitData.appointmentTime | date:'shortTime') : 'Select time' }}
+          </ion-button>
+          <ion-modal #appointmentTimeModal class="medication-time-picker-modal" [showBackdrop]="true" [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime class="medication-time-picker" id="appointmentTimePicker"
+                [(ngModel)]="visitData.appointmentTime" name="appointmentTimePicker"
+                presentation="time" [showDefaultButtons]="true"
+                (ionChange)="onAppointmentTimeChange($event)">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </ion-item>
+      </div>
 
       <ion-item class="medication-field" lines="none">
         <ion-label position="stacked">Doctor / clinician name <span class="optional-label">(Optional)</span></ion-label>
@@ -117,7 +139,7 @@
     <ion-button expand="block" fill="outline" class="cancel-btn" type="button"
       (click)="dismiss()" [disabled]="isSaving">Cancel</ion-button>
     <ion-button expand="block" type="button" class="teal-modal-btn"
-      (click)="saveVisit()" [disabled]="isSaving || !selectedAppointmentReason || (selectedAppointmentReason === 'Other' && !otherAppointmentReason.trim())">
+      (click)="saveVisit()" [disabled]="isSaving || !visitData.visitDate || !visitData.appointmentTime || !selectedAppointmentReason || (selectedAppointmentReason === 'Other' && !otherAppointmentReason.trim())">
       <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
       <ion-icon *ngIf="!isSaving" [name]="isEditMode ? 'checkmark-outline' : 'add-outline'" slot="start"></ion-icon>
       {{ isSaving ? 'Saving...' : (isEditMode ? 'Update appointment' : 'Save appointment') }}

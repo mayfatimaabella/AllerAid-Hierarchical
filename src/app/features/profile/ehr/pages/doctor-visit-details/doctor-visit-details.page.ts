@@ -135,6 +135,19 @@ export class VisitDetailsPage implements OnInit {
     }
   }
 
+  getFormattedAppointmentTime(): string {
+    const value = this.visit?.appointmentTime;
+    if (!value) return '';
+
+    const time = new Date(value.includes('T') ? value : `1970-01-01T${value}`);
+    if (isNaN(time.getTime())) return value;
+
+    return time.toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit'
+    });
+  }
+
   // Removed next appointment formatting in simplified model
 
   async openEditVisit() {

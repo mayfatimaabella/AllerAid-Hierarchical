@@ -104,6 +104,18 @@ form {
   flex-direction: column;
   gap: 11px;
 }
+.appointment-datetime-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.optional-label {
+  color: #778985;
+  font-size: 11px;
+  font-weight: 500;
+}
+
 .medication-field {
   --padding-start: 0; 
   --padding-end: 0; 
@@ -151,9 +163,25 @@ form {
   }
 }
 
-.date-field ion-datetime-button { 
+.date-field ion-datetime-button,
+.date-field .date-time-trigger {
   width: 100%; 
-  margin: 0; 
+  min-height: 36px;
+  height: 36px;
+  margin: 0;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --border-radius: 9px;
+  --background: #f7faf9;
+  --background-activated: #edf5f2;
+  --color: #203f39;
+  border: 1px solid #e5eeeb;
+  border-radius: 9px;
+  font-size: 14px;
+  text-transform: none;
+}
+
+.date-field ion-datetime-button {
   &::part(native) { 
     justify-content: flex-start; 
     padding: 7px 0; 
@@ -245,6 +273,9 @@ form {
   }
   .medication-field {
     padding: 9px 12px;
+  }
+  .appointment-datetime-row {
+    gap: 8px;
   }
   .appointment-actions-footer {
     padding-right: 14px;

@@ -24,6 +24,10 @@
             <ion-icon name="calendar-outline"></ion-icon>
             {{ getFormattedVisitDate() }}
           </div>
+          <div class="visit-date" *ngIf="visit.appointmentTime">
+            <ion-icon name="time-outline"></ion-icon>
+            {{ getFormattedAppointmentTime() }}
+          </div>
         </div>
       </div>
     </div>

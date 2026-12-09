@@ -12,6 +12,7 @@ export interface DoctorVisit {
   specialty?: string;
   hospitalAddress?: string;
   visitDate: string;
+  appointmentTime?: string;
   chiefComplaint: string;
   diagnosis?: string;
   notes?: string;

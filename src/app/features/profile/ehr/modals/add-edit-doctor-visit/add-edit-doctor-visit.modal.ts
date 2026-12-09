@@ -30,7 +30,8 @@ export class AddDoctorVisitModal implements OnInit {
     doctorEmail: '',
     specialty: '',
     hospitalAddress: '',
-    visitDate: new Date().toISOString(),
+    visitDate: '',
+    appointmentTime: '',
     chiefComplaint: '',
     diagnosis: '',
     notes: ''
@@ -38,6 +39,8 @@ export class AddDoctorVisitModal implements OnInit {
 
   isEditMode = false;
   isSaving = false;
+  hasSelectedAppointmentDate = false;
+  hasSelectedAppointmentTime = false;
 
   availableDoctors: {
     name: string;
@@ -70,10 +73,13 @@ export class AddDoctorVisitModal implements OnInit {
         specialty: this.visit.specialty || '',
         hospitalAddress: this.visit.hospitalAddress || '',
         visitDate: this.visit.visitDate,
+        appointmentTime: this.normalizeAppointmentTime(this.visit.appointmentTime || '', this.visit.visitDate),
         chiefComplaint: this.visit.chiefComplaint,
         diagnosis: this.visit.diagnosis || '',
         notes: this.visit.notes || ''
       };
+      this.hasSelectedAppointmentDate = !!this.visitData.visitDate;
+      this.hasSelectedAppointmentTime = !!this.visitData.appointmentTime;
 
       const savedReason = this.visit.chiefComplaint?.trim() || '';
       if (this.appointmentReasons.includes(savedReason)) {
@@ -224,6 +230,26 @@ export class AddDoctorVisitModal implements OnInit {
     }
   }
 
+  onAppointmentTimeChange(event: CustomEvent): void {
+    const value = (event.detail as any)?.value || '';
+    this.visitData.appointmentTime = value;
+    this.hasSelectedAppointmentTime = !!value;
+  }
+
+  onAppointmentDateChange(event: CustomEvent): void {
+    const value = (event.detail as any)?.value || '';
+    this.visitData.visitDate = value;
+    this.hasSelectedAppointmentDate = !!value;
+  }
+
+  private normalizeAppointmentTime(time: string, visitDate: string): string {
+    if (!time) return '';
+    if (time.includes('T')) return time;
+
+    const datePart = visitDate?.slice(0, 10) || new Date().toISOString().slice(0, 10);
+    return `${datePart}T${time.length === 5 ? `${time}:00` : time}`;
+  }
+
 async saveVisit(): Promise<void> {
   if (this.isSaving) {
     return;
@@ -239,6 +265,11 @@ async saveVisit(): Promise<void> {
 
   if (!this.visitData.visitDate) {
     await this.presentToast('Please select visit date');
+    return;
+  }
+
+  if (!this.visitData.appointmentTime) {
+    await this.presentToast('Please select appointment time');
     return;
   }
 

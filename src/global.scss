@@ -1193,10 +1193,17 @@ ion-modal.responder-map-modal {
 /* Compact, branded date and time pickers used by the medication form. */
 ion-modal.medication-date-picker-modal,
 ion-modal.medication-time-picker-modal {
-  --width: min(380px, calc(100vw - 28px));
+  --width: min(420px, calc(100vw - 12px));
   --border-radius: 20px;
   --backdrop-opacity: 0.38;
   --box-shadow: 0 18px 48px rgba(16, 48, 42, 0.24);
+}
+
+ion-modal.medication-date-picker-modal::part(backdrop),
+ion-modal.medication-time-picker-modal::part(backdrop) {
+  --backdrop-opacity: 0.5 !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  opacity: 1 !important;
 }
 
 ion-modal.medication-date-picker-modal {
@@ -1209,6 +1216,9 @@ ion-modal.medication-time-picker-modal {
 
 ion-datetime.medication-date-picker,
 ion-datetime.medication-time-picker {
+  width: 100%;
+  max-width: 100% !important;
+  box-sizing: border-box;
   --background: #ffffff;
   --background-rgb: 255, 255, 255;
   --ion-color-primary: #087b6b;

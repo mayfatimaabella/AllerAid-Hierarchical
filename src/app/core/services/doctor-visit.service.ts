@@ -11,6 +11,7 @@ export interface DoctorVisit {
   specialty?: string;
   hospitalAddress?: string;
   visitDate: string;
+  appointmentTime?: string;
   chiefComplaint: string;
   diagnosis?: string;
   notes?: string;
@@ -68,6 +69,9 @@ export class DoctorVisitService {
     visitDate:
       visitData.visitDate ||
       new Date().toISOString(),
+
+    appointmentTime:
+      visitData.appointmentTime || '',
 
     chiefComplaint:
       visitData.chiefComplaint?.trim() || '',
@@ -224,6 +228,11 @@ async updateDoctorVisit(
   if (visitData.visitDate !== undefined) {
     cleanedUpdate.visitDate =
       visitData.visitDate;
+  }
+
+  if (visitData.appointmentTime !== undefined) {
+    cleanedUpdate.appointmentTime =
+      visitData.appointmentTime || '';
   }
 
   if (visitData.chiefComplaint !== undefined) {
