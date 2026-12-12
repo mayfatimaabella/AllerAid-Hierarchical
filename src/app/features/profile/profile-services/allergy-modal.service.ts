@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { AuthService } from '../../../core/services/auth.service';
@@ -30,28 +31,36 @@ export class AllergyModalService {
     modal.onDidDismiss().then(async (result) => {
       if (!result.data?.saved || !result.data?.allergyOptions) return;
 
-      const currentUser = await this.authService.waitForAuthInit();
-      if (!currentUser) return;
+      try {
+        const currentUser = await this.authService.waitForAuthInit();
+        if (!currentUser) return;
 
-      const selectedAllergies = result.data.allergyOptions
-        .filter((allergy: any) => allergy.checked)
-        .map((allergy: any) => {
-          const customValue = String(allergy.value || '').trim();
+        const selectedAllergies = result.data.allergyOptions
+          .filter((allergy: any) => allergy.checked)
+          .map((allergy: any) => {
+            const customValue = String(allergy.value || '').trim();
 
-          return {
-            name: allergy.name,
-            checked: true,
-            label: allergy.hasInput ? customValue : allergy.label,
-            value: allergy.hasInput ? customValue : (allergy.value || allergy.label)
-          };
-        });
+            return {
+              name: allergy.name,
+              checked: true,
+              label: allergy.hasInput ? customValue : allergy.label,
+              value: allergy.hasInput
+                ? customValue
+                : (allergy.value || allergy.label),
+              severity: allergy.severity || null
+            };
+          });
 
-      await this.allergyService.saveUserAllergies(
-        currentUser.uid,
-        selectedAllergies
-      );
+        await this.allergyService.saveUserAllergies(
+          currentUser.uid,
+          selectedAllergies
+        );
 
-      await refreshAllergiesDisplay();
+        await refreshAllergiesDisplay();
+
+      } catch (error) {
+        console.error('Failed to save updated allergies:', error);
+      }
     });
 
     await modal.present();

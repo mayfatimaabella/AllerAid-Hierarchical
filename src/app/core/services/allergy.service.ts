@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 
 import {
@@ -28,6 +29,7 @@ export interface UserAllergy {
   label: string;
   checked: boolean;
   value?: string;
+  severity?: 'mild' | 'moderate' | 'severe' | 'life-threatening' | null;
 }
 
 export interface AllergyOptionWithCategory extends AllergyOption {

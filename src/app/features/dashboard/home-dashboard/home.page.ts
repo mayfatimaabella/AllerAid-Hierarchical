@@ -598,15 +598,19 @@ export class HomePage implements OnDestroy {
           ) {
             return;
           }
-
+  
           this.respondingBuddy =
-            this.buildResponderInfo(response);
-
+  this.buildResponderInfo({
+    ...response,
+    estimatedArrival: response.estimatedArrival ?? undefined,
+    distance: response.distance ?? undefined
+  });
+  
           this.presentToast(
             `${response.responderName ?? 'A responder'} is on the way.`
           );
         });
-
+  
     this.subscriptions.push(responseSub);
   }
 
